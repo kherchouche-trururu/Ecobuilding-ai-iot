@@ -79,7 +79,63 @@ class ApiHandler(BaseHTTPRequestHandler):
         self.wfile.write(body)
 
     def do_GET(self):
-        pass
+        u = urlparse(self.path)
+        q = parse_qs(u.query)
+        try:
+            if u.path == "/api/health":
+                self._send({"ok": True})
+            elif u.path == "/api/predict/stats":
+                n = PREDICTOR["n"]
+                self._send({"model": PREDICTOR["name"], "version": PREDICTOR["ver"],
+                            "n": n,
+                            "mean_proc_ms": round(PREDICTOR["sum_us"] / n / 1000.0, 3) if n else None})
+            elif u.path == "/api/status":
+                info = model_metadata(MODEL_PATH)
+                with DB_LOCK:
+                    n = DB.execute("SELECT COUNT(*) FROM mesures").fetchone()[0]
+                edge = json.loads(EDGE_PATH.read_text()) if EDGE_PATH.is_file() else None
+                self._send({
+                    "service": "equipe12-cloud", "uptime_s": round(time.time() - START_TS, 1),
+                    "mesures": n, "verdicts_received": STATS["n_rx"],
+                    "last": STATS["last"],
+                    "model": info, "edge_model_ver": (edge or {}).get("ver"),
+                    "predictor": {"model": PREDICTOR["name"], "version": PREDICTOR["ver"],
+                                  "n": PREDICTOR["n"]},
+                    "first_ts": STATS["first_ts"],
+                })
+            elif u.path == "/api/mesures":
+                n = min(max(int(q.get("n", ["50"])[0]), 1), 10000)
+                with DB_LOCK:
+                    rows = DB.execute(
+                        "SELECT ts, seq, occ, payload FROM mesures ORDER BY id DESC LIMIT ?",
+                        (n,)).fetchall()
+                self._send([{"ts": r[0], "seq": r[1], "occ": r[2],
+                             "payload": json.loads(r[3])} for r in reversed(rows)])
+            elif u.path == "/api/modele/info":
+                info = model_metadata(MODEL_PATH)
+                if info is None:
+                    self._send({"error": f"no model at {MODEL_PATH}"}, 404)
+                else:
+                    self._send(info)
+            elif u.path == "/api/modele/latest":
+                p = Path(MODEL_PATH)
+                if not p.is_file():
+                    self._send({"error": "no model file"}, 404)
+                else:
+                    self._send(p.read_bytes(), content_type="application/octet-stream")
+            elif u.path == "/api/modele/edge":
+                if not EDGE_PATH.is_file():
+                    self._send({"error": "no edge model yet - run cloud/train.py"}, 404)
+                else:
+                    self._send(json.loads(EDGE_PATH.read_text()))
+            else:
+                self._send({"error": "unknown endpoint",
+                            "routes": ["/api/health", "/api/status", "/api/mesures",
+                                       "POST /api/predict", "/api/predict/stats",
+                                       "/api/modele/info", "/api/modele/latest",
+                                       "/api/modele/edge"]}, 404)
+        except (BrokenPipeError, ConnectionResetError, ConnectionAbortedError):
+            pass
 
     def do_POST(self):
         pass
