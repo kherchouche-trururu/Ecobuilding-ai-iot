@@ -138,7 +138,55 @@ class ApiHandler(BaseHTTPRequestHandler):
             pass
 
     def do_POST(self):
-        pass
+        u = urlparse(self.path)
+        if u.path == "/api/predict":
+            try:
+                length = int(self.headers.get("Content-Length", "0"))
+                d = json.loads(self.rfile.read(length) or b"{}")
+            except (ValueError, json.JSONDecodeError):
+                self._send({"error": "invalid JSON body"}, 400)
+                return
+            if PREDICTOR["est"] is None:
+                self._send({"error": "no predictor loaded - run cloud/train.py"}, 503)
+                return
+            try:
+                x = [[float(d["t"]), float(d["h"]), int(d["l"]),
+                      int(d.get("m", 0)), int(d.get("mr", d.get("m", 0)))]]
+            except (KeyError, TypeError, ValueError) as exc:
+                self._send({"error": f"bad reading: {exc}"}, 400)
+                return
+            t0 = time.perf_counter()
+            occ = int(PREDICTOR["est"].predict(x)[0])
+            dt_ms = (time.perf_counter() - t0) * 1000.0
+            PREDICTOR["n"] += 1
+            PREDICTOR["sum_us"] += dt_ms * 1000.0
+            self._send({"occ": occ, "pred": "occupee" if occ else "vide",
+                        "ver": PREDICTOR["ver"], "proc_ms": round(dt_ms, 3),
+                        "ts": int(time.time())})
+            return
+        if u.path != "/api/mesures":
+            self._send({"error": "unknown endpoint"}, 404)
+            return
+        try:
+            length = int(self.headers.get("Content-Length", "0"))
+            data = json.loads(self.rfile.read(length) or b"[]")
+        except (ValueError, json.JSONDecodeError):
+            self._send({"error": "invalid JSON body"}, 400)
+            return
+        items = data if isinstance(data, list) else [data]
+        now = time.time()
+        rows = []
+        for d in items:
+            if not isinstance(d, dict):
+                continue
+            rows.append((now, d.get("seq", -1), d.get("occ", -1), json.dumps(d)))
+        with DB_LOCK:
+            DB.executemany("INSERT INTO mesures(ts,seq,occ,payload) VALUES (?,?,?,?)", rows)
+            DB.commit()
+        STATS["n_rx"] += len(rows)
+        STATS["first_ts"] = STATS["first_ts"] or now
+        STATS["last"] = items[-1] if items else None
+        self._send({"ok": True, "stored": len(rows)})
 
     def log_message(self, fmt, *args):
         pass
