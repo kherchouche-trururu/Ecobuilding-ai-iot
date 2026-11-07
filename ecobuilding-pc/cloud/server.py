@@ -195,7 +195,26 @@ MODEL_PATH = DEFAULT_MODEL
 EDGE_PATH = DEFAULT_EDGE
 
 def main():
-    pass
+    global MODEL_PATH, EDGE_PATH, DB
+    ap = argparse.ArgumentParser(description="EcoBuilding AI cloud API (F.5)")
+    ap.add_argument("--port", type=int, default=8001)
+    ap.add_argument("--db", default=str(DEFAULT_DB))
+    ap.add_argument("--model", default=str(DEFAULT_MODEL),
+                    help="model served by /api/modele/latest AND executed by "
+                         "POST /api/predict (scenario S1 tout-Cloud)")
+    ap.add_argument("--edge-model", default=str(DEFAULT_EDGE))
+    args = ap.parse_args()
+    MODEL_PATH = Path(args.model)
+    EDGE_PATH = Path(args.edge_model)
+    DB = open_database(args.db)
+    load_model(MODEL_PATH)
+    srv = ThreadingHTTPServer(("0.0.0.0", args.port), ApiHandler)
+    print(f"[cloud] API on http://0.0.0.0:{args.port}/api/status  "
+          f"db={args.db}  model={MODEL_PATH}")
+    try:
+        srv.serve_forever()
+    except KeyboardInterrupt:
+        print("\n[cloud] stopped")
 
 if __name__ == "__main__":
     main()
