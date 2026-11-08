@@ -67,7 +67,57 @@ MQTT_CLIENT = None
 INFER_MODE = "local"
 
 def open_database(path):
-    pass
+    path = Path(path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    db = sqlite3.connect(path, check_same_thread=False)
+    db.execute("PRAGMA journal_mode=WAL")
+    db.execute("PRAGMA synchronous=NORMAL")
+    db.execute(
+        """CREATE TABLE IF NOT EXISTS readings(
+               id     INTEGER PRIMARY KEY AUTOINCREMENT,
+               ts     REAL,      -- fog receive time (unix seconds)
+               t      REAL,      -- temperature degC
+               h      REAL,      -- humidity %
+               l      INTEGER,   -- LDR raw ADC 0..4095
+               m      INTEGER,   -- motion NOW (PIR instantaneous)
+               mr     INTEGER,   -- motion RECENT (PIR in last 90 s, edge latch)
+               e      INTEGER,   -- EDGE inference verdict (S3), -1 if absent
+               seq    INTEGER,   -- edge message counter
+               up     INTEGER,   -- edge uptime ms
+               probe  INTEGER NOT NULL DEFAULT 0
+           )"""
+    )
+    db.execute(
+        """CREATE TABLE IF NOT EXISTS verdicts(
+               id     INTEGER PRIMARY KEY AUTOINCREMENT,
+               ts     REAL,      -- fog verdict time (unix seconds)
+               seq    INTEGER,   -- edge message counter this verdict answers
+               occ    INTEGER,   -- fog verdict 0/1
+               e      INTEGER,   -- edge verdict 0/1 (for agreement metrics)
+               t      REAL, h REAL, l INTEGER, m INTEGER, mr INTEGER,
+               lat_ms REAL,      -- fog-side processing latency (ms)
+               probe  INTEGER NOT NULL DEFAULT 0,
+               ver    TEXT       -- model version that produced the verdict
+           )"""
+    )
+    db.execute(
+        """CREATE TABLE IF NOT EXISTS outbox(
+               id      INTEGER PRIMARY KEY AUTOINCREMENT,
+               ts      REAL,
+               payload TEXT
+           )"""
+    )
+    cols = [r[1] for r in db.execute("PRAGMA table_info(readings)")]
+    if "probe" not in cols:
+        db.execute("ALTER TABLE readings ADD COLUMN probe INTEGER NOT NULL DEFAULT 0")
+    cols = [r[1] for r in db.execute("PRAGMA table_info(verdicts)")]
+    if "probe" not in cols:
+        db.execute("ALTER TABLE verdicts ADD COLUMN probe INTEGER NOT NULL DEFAULT 0")
+    if "ver" not in cols:
+        db.execute("ALTER TABLE verdicts ADD COLUMN ver TEXT")
+    db.execute("CREATE INDEX IF NOT EXISTS idx_ts ON readings(ts)")
+    db.commit()
+    return db
 
 class FogModel:
 
