@@ -36,10 +36,23 @@ QUALITY_WINDOW = 2000
 RETRAIN_BELOW = 0.80
 
 def read_password(key, creds_file=None):
-    pass
+    if os.environ.get(key):
+        return os.environ[key]
+    path = Path(creds_file or os.environ.get("ECOBUILDING_AI_CRED_FILE")
+                or DEFAULT_CRED_FILE)
+    if path.is_file():
+        for line in path.read_text().splitlines():
+            line = line.strip()
+            if line.startswith(key + "="):
+                return line.split("=", 1)[1].strip().strip('"').strip("'")
+    return ""
 
 def hash_file(path):
-    pass
+    h = hashlib.sha256()
+    with open(path, "rb") as f:
+        for chunk in iter(lambda: f.read(1 << 16), b""):
+            h.update(chunk)
+    return h.hexdigest()
 
 DB_LOCK = threading.Lock()
 START_TS = time.time()
