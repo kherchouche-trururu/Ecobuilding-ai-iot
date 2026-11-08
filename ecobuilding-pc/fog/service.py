@@ -122,13 +122,46 @@ def open_database(path):
 class FogModel:
 
     def __init__(self, path, rules_only=False):
-        pass
+        self.path = Path(path)
+        self.rules_only = rules_only
+        self._lock = threading.Lock()
+        self.estimator = None
+        self.name = "rules-v1"
+        self.version = "rules-v1"
+        self.size = 0
+        self.error = None
+        self.reload()
 
     def reload(self):
-        pass
+        if self.rules_only:
+            return False
+        if not self.path.is_file():
+            with self._lock:
+                self.estimator, self.name, self.version = None, "rules-v1", "rules-v1"
+            return False
+        try:
+            import joblib
+            est = joblib.load(self.path)
+            est.predict([[21.0, 50.0, 1000, 0, 0]])
+            with self._lock:
+                self.estimator = est
+                self.name = type(est).__name__
+                self.version = hash_file(self.path)[:12]
+                self.size = self.path.stat().st_size
+                self.error = None
+            return True
+        except Exception as exc:
+            with self._lock:
+                self.estimator, self.name, self.version = None, "rules-v1", "rules-v1"
+                self.error = f"{type(exc).__name__}: {exc}"
+            return False
 
     def predict(self, d):
-        pass
+        est, ver = self.estimator, self.version
+        if est is not None:
+            x = [[d["t"], d["h"], d["l"], d["m"], d["mr"]]]
+            return int(est.predict(x)[0]), ver
+        return (1 if (d["mr"] == 1 or d["l"] > L_ON) else 0), "rules-v1"
 
 def decode_reading(d):
     pass
