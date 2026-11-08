@@ -164,7 +164,34 @@ class FogModel:
         return (1 if (d["mr"] == 1 or d["l"] > L_ON) else 0), "rules-v1"
 
 def decode_reading(d):
-    pass
+    if not isinstance(d, dict):
+        return None, "not a JSON object"
+    r = {}
+    for k in ("t", "h"):
+        v = d.get(k)
+        if isinstance(v, bool) or not isinstance(v, (int, float)) or v != v:
+            return None, f"missing or non-numeric '{k}'"
+        r[k] = float(v)
+    for k in ("l", "m"):
+        v = d.get(k)
+        if isinstance(v, bool) or not isinstance(v, (int, float)) or v != v:
+            return None, f"missing or non-numeric '{k}'"
+        r[k] = int(v)
+    mr = d.get("mr")
+    r["mr"] = int(mr) if isinstance(mr, (int, float)) and not isinstance(mr, bool) else r["m"]
+    e = d.get("e", -1)
+    r["e"] = int(e) if e in (0, 1) else -1
+    for k, (lo, hi) in PLAUSIBLE.items():
+        if not lo <= r[k] <= hi:
+            return None, f"implausible {k}={r[k]} (outside [{lo}, {hi}])"
+    if r["mr"] not in (0, 1):
+        return None, f"implausible mr={r['mr']}"
+    seq = d.get("seq", -1)
+    r["seq"] = int(seq) if isinstance(seq, int) and not isinstance(seq, bool) else -1
+    up = d.get("up", 0)
+    r["up"] = int(up) if isinstance(up, int) and not isinstance(up, bool) else 0
+    r["probe"] = 1 if (d.get("probe") == 1 or r["seq"] < 0) else 0
+    return r, ""
 
 def process_reading(d, client, cloud):
     pass
