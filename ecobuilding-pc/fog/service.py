@@ -194,7 +194,49 @@ def decode_reading(d):
     return r, ""
 
 def process_reading(d, client, cloud):
-    pass
+    t_recv = time.time()
+    r, reason = decode_reading(d)
+    if r is None:
+        STATS["n_bad"] += 1
+        print(f"[fog] rejected message ({reason}): {json.dumps(d)[:80]}")
+        return
+    if INFER_MODE == "cloud" and CLOUD is not None:
+        occ, ver = CLOUD.predict_remote(r)
+    else:
+        occ, ver = MODEL.predict(r)
+    lat_ms = (time.time() - t_recv) * 1000.0
+    verdict = {
+        "seq": r["seq"], "pred": "occupee" if occ else "vide", "occ": occ,
+        "e": r["e"], "t": r["t"], "h": r["h"], "l": r["l"], "m": r["m"],
+        "ts": int(time.time()),
+        "mr": r["mr"], "lat_ms": round(lat_ms, 3), "ver": ver,
+    }
+    with DB_LOCK:
+        DB.execute(
+            "INSERT INTO readings(ts,t,h,l,m,mr,e,seq,up,probe) VALUES (?,?,?,?,?,?,?,?,?,?)",
+            (t_recv, r["t"], r["h"], r["l"], r["m"], r["mr"], r["e"], r["seq"], r["up"], r["probe"]),
+        )
+        DB.execute(
+            "INSERT INTO verdicts(ts,seq,occ,e,t,h,l,m,mr,lat_ms,probe,ver) "
+            "VALUES (?,?,?,?,?,?,?,?,?,?,?,?)",
+            (time.time(), r["seq"], occ, r["e"], r["t"], r["h"], r["l"], r["m"],
+             r["mr"], lat_ms, r["probe"], ver),
+        )
+        if cloud is not None:
+            DB.execute("INSERT INTO outbox(ts,payload) VALUES (?,?)",
+                       (time.time(), json.dumps(verdict)))
+        DB.commit()
+    client.publish(TOPIC_VERDICTS, json.dumps(verdict), qos=1)
+    STATS["n_rx"] += 1
+    STATS["n_verdicts"] += 1
+    STATS["n_probe"] += r["probe"]
+    STATS["last_verdict"] = verdict
+    if not r["probe"]:
+        STATS["edge_last_ts"] = t_recv
+        STATS["edge_last_seq"] = r["seq"]
+    tag = "probe " if r["probe"] else ""
+    print(f"[fog] {tag}seq={r['seq']} t={r['t']}C h={r['h']}% l={r['l']} m={r['m']}"
+          f" mr={r['mr']} e={r['e']} -> {verdict['pred']}")
 
 def update_node_status(d, client):
     pass
