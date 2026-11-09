@@ -239,24 +239,62 @@ def process_reading(d, client, cloud):
           f" mr={r['mr']} e={r['e']} -> {verdict['pred']}")
 
 def update_node_status(d, client):
-    pass
+    STATS["edge_status"] = d
+    STATS["edge_status_ts"] = time.time()
+    print(f"[edge-status] {json.dumps(d)}")
 
 def read_edge_model(path):
-    pass
+    path = Path(path)
+    if not path.is_file():
+        return None
+    try:
+        em = json.loads(path.read_text())
+        keys = ("l_hi", "mr_w", "m_w", "l_w", "bias")
+        out = {k: int(em[k]) for k in keys}
+        out["ver"] = str(em.get("ver", "unknown"))
+        return out
+    except Exception as exc:
+        print(f"[fog] edge model file unreadable ({exc}) - edge keeps its defaults")
+        return None
 
 def send_edge_model(client, edge_model):
-    pass
+    if edge_model is None:
+        return False
+    client.publish(TOPIC_MODEL, json.dumps(edge_model), qos=1, retain=True)
+    print(f"[fog] edge model published (retained) on {TOPIC_MODEL}: {edge_model}")
+    return True
 
 FATAL = threading.Event()
 
 def on_connect(client, userdata, flags, reason_code, properties):
-    pass
+    if reason_code == 0:
+        print(f"[fog] connected, subscribing {ROOT}#")
+        client.subscribe(ROOT + "#", qos=1)
+        STATS["mqtt_ok"] = True
+        send_edge_model(client, EDGE_MODEL)
+    else:
+        print(f"[fog] connect failed, reason_code={reason_code}"
+              + ("  (5 = not authorised: check FOG_PW in broker.env)" if reason_code == 5 else ""))
+        if reason_code in (4, 5):
+            FATAL.set()
+            client.disconnect()
 
 def on_disconnect(client, userdata, flags, reason_code, properties):
-    pass
+    if STATS["mqtt_ok"]:
+        print(f"[fog] broker connection lost (rc={reason_code}) - reconnecting...")
+    STATS["mqtt_ok"] = False
 
 def on_message(client, userdata, msg):
-    pass
+    try:
+        d = json.loads(msg.payload)
+    except (json.JSONDecodeError, UnicodeDecodeError):
+        STATS["n_bad"] += 1
+        print(f"[fog] bad json on {msg.topic}: {msg.payload[:60]!r}")
+        return
+    if msg.topic == TOPIC_SENSORS:
+        process_reading(d, client, CLOUD)
+    elif msg.topic == TOPIC_STATUS:
+        update_node_status(d, client)
 
 class CloudLink:
 
