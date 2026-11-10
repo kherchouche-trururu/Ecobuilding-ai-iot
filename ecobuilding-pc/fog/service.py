@@ -372,7 +372,35 @@ class CloudLink:
             return DB.execute("SELECT COUNT(*) FROM outbox").fetchone()[0]
 
     def _poller(self):
-        pass
+        while not self.stop.wait(5.0):
+            if time.time() < self._next_poll:
+                continue
+            self._next_poll = time.time() + self.poll_s
+            try:
+                _, raw = self._http("GET", "/api/modele/info")
+                info = json.loads(raw)
+                self.stats["model_checks"] += 1
+                if info.get("sha256") and info["sha256"][:12] != MODEL.version:
+                    _, blob = self._http("GET", "/api/modele/latest")
+                    if hashlib.sha256(blob).hexdigest() != info["sha256"]:
+                        raise ValueError("sha256 mismatch on downloaded model")
+                    tmp = self.model_path.with_suffix(".part")
+                    tmp.write_bytes(blob)
+                    os.replace(tmp, self.model_path)
+                    if MODEL.reload():
+                        self.stats["model_updates"] += 1
+                        print(f"[fog] cloud delivered model {MODEL.name} v={MODEL.version} "
+                              f"({len(blob)} bytes) - reloaded")
+                _, raw = self._http("GET", "/api/modele/edge")
+                em = json.loads(raw)
+                if em.get("ver") and (EDGE_MODEL is None or em["ver"] != EDGE_MODEL.get("ver")):
+                    self.edge_model_path.parent.mkdir(parents=True, exist_ok=True)
+                    tmp = self.edge_model_path.with_suffix(".part")
+                    tmp.write_text(json.dumps(em, indent=1))
+                    os.replace(tmp, self.edge_model_path)
+                    self.on_new_edge_model(em)
+            except (urllib.error.URLError, OSError, ValueError) as exc:
+                self.stats["last_error"] = f"{type(exc).__name__}: {exc}"[:160]
 
     def predict_remote(self, d):
         pass
