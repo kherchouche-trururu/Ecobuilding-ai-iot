@@ -320,7 +320,43 @@ class CloudLink:
             return resp.status, resp.read()
 
     def _sender(self):
-        pass
+        while not self.stop.wait(1.0):
+            try:
+                self._cap_outbox()
+                if time.time() < self._next_try:
+                    continue
+                with DB_LOCK:
+                    rows = DB.execute("SELECT id, payload FROM outbox ORDER BY id LIMIT 100").fetchall()
+                if not rows:
+                    continue
+                status, _ = self._http("POST", "/api/mesures",
+                                       [json.loads(p) for _, p in rows], timeout=5)
+                if status != 200:
+                    raise ValueError(f"cloud answered {status}")
+                with DB_LOCK:
+                    DB.executemany("DELETE FROM outbox WHERE id=?", [(i,) for i, _ in rows])
+                    DB.commit()
+                self.stats["ok"], self.stats["last_error"] = True, None
+                self.stats["sent"] += len(rows)
+                self._fails = 0
+                self._next_try = 0.0
+            except (urllib.error.URLError, OSError, ValueError) as exc:
+                self._fails += 1
+                self.stats["ok"] = False
+                self.stats["last_error"] = f"{type(exc).__name__}: {exc}"[:160]
+                self.stats["failed"] += 1
+                self._next_try = time.time() + min(30.0, 2.0 ** self._fails)
+                if self._fails <= 3 or self._fails % 20 == 0:
+                    print(f"[fog] cloud unreachable, retry in "
+                          f"{min(30.0, 2.0 ** self._fails):.0f}s "
+                          f"({self.stats['last_error']})")
+            except Exception as exc:
+                import traceback
+                self.stats["last_error"] = f"sender bug: {type(exc).__name__}: {exc}"[:160]
+                print("[fog] sender thread caught an unexpected error "
+                      "(buffered rows are kept):")
+                traceback.print_exc()
+            self.stats["pending"] = self.pending()
 
     def _cap_outbox(self):
         pass
