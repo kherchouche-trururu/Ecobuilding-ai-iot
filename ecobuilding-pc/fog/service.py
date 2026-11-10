@@ -299,10 +299,25 @@ def on_message(client, userdata, msg):
 class CloudLink:
 
     def __init__(self, base_url, poll_s, model_path, edge_model_path, on_new_edge_model):
-        pass
+        self.base = base_url.rstrip("/")
+        self.poll_s = poll_s
+        self.model_path = Path(model_path)
+        self.edge_model_path = Path(edge_model_path)
+        self.on_new_edge_model = on_new_edge_model
+        self.stats = {"url": self.base, "enabled": True, "ok": False, "sent": 0,
+                      "pending": 0, "failed": 0, "dropped": 0, "last_error": None,
+                      "model_checks": 0, "model_updates": 0}
+        self._next_try = 0.0
+        self._next_poll = time.time() + 3.0
+        self._fails = 0
+        self.stop = threading.Event()
 
     def _http(self, method, path, data=None, timeout=5):
-        pass
+        body = json.dumps(data).encode() if data is not None else None
+        req = urllib.request.Request(self.base + path, data=body, method=method,
+                                     headers={"Content-Type": "application/json"})
+        with urllib.request.urlopen(req, timeout=timeout) as resp:
+            return resp.status, resp.read()
 
     def _sender(self):
         pass
