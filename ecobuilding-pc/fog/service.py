@@ -403,25 +403,56 @@ class CloudLink:
                 self.stats["last_error"] = f"{type(exc).__name__}: {exc}"[:160]
 
     def predict_remote(self, d):
-        pass
+        try:
+            _, raw = self._http("POST", "/api/predict",
+                                {"t": d["t"], "h": d["h"], "l": d["l"],
+                                 "m": d["m"], "mr": d["mr"]}, timeout=8)
+            out = json.loads(raw)
+            self.stats["remote_ok"] = self.stats.get("remote_ok", 0) + 1
+            return int(out["occ"]), f"cloud:{out.get('ver', '?')}"
+        except (urllib.error.URLError, OSError, ValueError, KeyError) as exc:
+            self.stats["fallbacks"] = self.stats.get("fallbacks", 0) + 1
+            self.stats["last_error"] = f"predict: {type(exc).__name__}: {exc}"[:160]
+            occ, ver = MODEL.predict(d)
+            return occ, f"local-fallback({ver})"
 
     def start(self):
-        pass
+        threading.Thread(target=self._sender, name="cloud-sender", daemon=True).start()
+        if not MODEL.rules_only:
+            threading.Thread(target=self._poller, name="cloud-poller", daemon=True).start()
 
 def apply_edge_model(em):
-    pass
+    global EDGE_MODEL
+    try:
+        EDGE_MODEL = {k: int(em[k]) for k in ("l_hi", "mr_w", "m_w", "l_w", "bias")}
+        EDGE_MODEL["ver"] = str(em.get("ver", "unknown"))
+    except (KeyError, TypeError, ValueError) as exc:
+        print(f"[fog] edge model from the cloud is invalid ({exc}) - ignored")
+        return
+    send_edge_model(MQTT_CLIENT, EDGE_MODEL)
+    print(f"[fog] edge model {EDGE_MODEL['ver']} received from the cloud -> edge")
 
 class ApiHandler(BaseHTTPRequestHandler):
     server_version = "equipe12-fog/2"
 
     def _send(self, obj, code=200, content_type="application/json; charset=utf-8"):
-        pass
+        body = obj if isinstance(obj, bytes) else json.dumps(obj, ensure_ascii=False).encode()
+        self.send_response(code)
+        self.send_header("Content-Type", content_type)
+        self.send_header("Content-Length", str(len(body)))
+        self.send_header("Access-Control-Allow-Origin", "*")
+        self.end_headers()
+        self.wfile.write(body)
 
     def _n(self, q, default=20):
-        pass
+        try:
+            return max(1, min(int(q.get("n", [default])[0]), 100000))
+        except ValueError:
+            return default
 
     def _probe_clause(self, q, prefix="", default="0"):
-        pass
+        p = q.get("probe", [default])[0]
+        return {"0": f"{prefix}probe=0", "1": f"{prefix}probe=1"}.get(p, "1=1")
 
     def do_GET(self):
         pass
