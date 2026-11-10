@@ -359,10 +359,17 @@ class CloudLink:
             self.stats["pending"] = self.pending()
 
     def _cap_outbox(self):
-        pass
+        with DB_LOCK:
+            n = DB.execute("SELECT COUNT(*) FROM outbox").fetchone()[0]
+            if n > MAX_OUTBOX:
+                old = DB.execute("SELECT id FROM outbox ORDER BY id LIMIT ?", (n - MAX_OUTBOX,)).fetchall()
+                DB.executemany("DELETE FROM outbox WHERE id=?", old)
+                DB.commit()
+                self.stats["dropped"] += len(old)
 
     def pending(self):
-        pass
+        with DB_LOCK:
+            return DB.execute("SELECT COUNT(*) FROM outbox").fetchone()[0]
 
     def _poller(self):
         pass
