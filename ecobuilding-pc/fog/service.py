@@ -455,7 +455,41 @@ class ApiHandler(BaseHTTPRequestHandler):
         return {"0": f"{prefix}probe=0", "1": f"{prefix}probe=1"}.get(p, "1=1")
 
     def do_GET(self):
-        pass
+        u = urlparse(self.path)
+        q = parse_qs(u.query)
+        try:
+            if u.path == "/api/health":
+                self._send({"ok": True})
+            elif u.path == "/api/status":
+                self._send(status_snapshot())
+            elif u.path == "/api/readings":
+                n = self._n(q)
+                with DB_LOCK:
+                    rows = DB.execute(
+                        f"SELECT ts,t,h,l,m,mr,e,seq,up,probe FROM readings "
+                        f"WHERE {self._probe_clause(q)} ORDER BY id DESC LIMIT ?", (n,)).fetchall()
+                keys = ["ts", "t", "h", "l", "m", "mr", "e", "seq", "up", "probe"]
+                self._send([dict(zip(keys, r)) for r in reversed(rows)])
+            elif u.path == "/api/verdicts":
+                n = self._n(q)
+                with DB_LOCK:
+                    rows = DB.execute(
+                        f"SELECT ts,seq,occ,e,t,h,l,m,mr,lat_ms,probe,ver FROM verdicts "
+                        f"WHERE {self._probe_clause(q)} ORDER BY id DESC LIMIT ?", (n,)).fetchall()
+                keys = ["ts", "seq", "occ", "e", "t", "h", "l", "m", "mr", "lat_ms", "probe", "ver"]
+                self._send([dict(zip(keys, r)) for r in reversed(rows)])
+            elif u.path == "/api/export.csv":
+                self._send(export_csv(self._probe_clause(q, prefix="r.")),
+                           content_type="text/csv; charset=utf-8")
+            elif u.path == "/api/edge/model":
+                self._send(EDGE_MODEL or {"error": "no edge model yet - run cloud/train.py"}, 200 if EDGE_MODEL else 404)
+            else:
+                self._send({"error": "unknown endpoint",
+                            "routes": ["/api/health", "/api/status", "/api/readings",
+                                       "/api/verdicts", "/api/export.csv", "/api/edge/model",
+                                       "POST /api/reload"]}, 404)
+        except (BrokenPipeError, ConnectionResetError, ConnectionAbortedError):
+            pass
 
     def do_POST(self):
         pass
