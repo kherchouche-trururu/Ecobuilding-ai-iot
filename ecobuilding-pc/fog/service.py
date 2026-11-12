@@ -492,13 +492,29 @@ class ApiHandler(BaseHTTPRequestHandler):
             pass
 
     def do_POST(self):
-        pass
+        u = urlparse(self.path)
+        if u.path == "/api/reload":
+            has_model = MODEL.reload()
+            send_edge_model(MQTT_CLIENT, EDGE_MODEL)
+            self._send({"reloaded": True, "model": MODEL.name, "version": MODEL.version,
+                        "error": MODEL.error,
+                        "edge_model_published": EDGE_MODEL is not None})
+        else:
+            self._send({"error": "unknown endpoint"}, 404)
 
     def log_message(self, fmt, *args):
         pass
 
 def quality():
-    pass
+    with DB_LOCK:
+        row = DB.execute(
+            "SELECT COUNT(*), SUM(e = occ) FROM verdicts WHERE probe = 0 AND e IN (0,1) "
+            "AND id > (SELECT MAX(id) - ? FROM verdicts)", (QUALITY_WINDOW,)).fetchone()
+    n = row[0] or 0
+    agree = (row[1] or 0) / n if n else None
+    return {"n": n, "agree_edge_fog": None if agree is None else round(agree, 4),
+            "retrain_recommended": (agree is not None and n >= 200 and agree < RETRAIN_BELOW),
+            "rule": f"retrain when agreement < {RETRAIN_BELOW:.0%} on the last {QUALITY_WINDOW} verdicts"}
 
 def status_snapshot():
     pass
