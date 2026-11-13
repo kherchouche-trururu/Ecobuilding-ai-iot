@@ -517,7 +517,32 @@ def quality():
             "rule": f"retrain when agreement < {RETRAIN_BELOW:.0%} on the last {QUALITY_WINDOW} verdicts"}
 
 def status_snapshot():
-    pass
+    with DB_LOCK:
+        n_read = DB.execute("SELECT COUNT(*) FROM readings WHERE probe=0").fetchone()[0]
+        n_ver = DB.execute("SELECT COUNT(*) FROM verdicts WHERE probe=0").fetchone()[0]
+        pending = DB.execute("SELECT COUNT(*) FROM outbox").fetchone()[0]
+    since = time.time() - STATS["edge_last_ts"] if STATS["edge_last_ts"] else None
+    cloud = dict(CLOUD.stats) if CLOUD is not None else {
+        "url": None, "enabled": False, "ok": None, "sent": 0, "pending": pending, "failed": 0,
+        "dropped": 0, "last_error": None, "model_checks": 0, "model_updates": 0}
+    cloud["pending"] = pending
+    return {
+        "service": "equipe12-fog", "uptime_s": round(time.time() - START_TS, 1),
+        "mqtt": STATS["mqtt_ok"], "broker": STATS["broker"],
+        "infer_mode": INFER_MODE,
+        "model": MODEL.name, "model_version": MODEL.version, "model_size": MODEL.size,
+        "model_error": MODEL.error, "model_file": str(MODEL.path),
+        "edge_model": EDGE_MODEL,
+        "readings": n_read, "verdicts": n_ver,
+        "probes": STATS["n_probe"], "bad_messages": STATS["n_bad"],
+        "last_verdict": STATS["last_verdict"],
+        "edge": {"online": since is not None and since < EDGE_OFFLINE_S,
+                 "seconds_since_reading": None if since is None else round(since, 1),
+                 "last_seq": STATS["edge_last_seq"],
+                 "status": STATS.get("edge_status")},
+        "quality": quality(),
+        "cloud": cloud,
+    }
 
 def export_csv(where):
     pass
