@@ -545,13 +545,36 @@ def status_snapshot():
     }
 
 def export_csv(where):
-    pass
+    import io
+    buf = io.StringIO()
+    buf.write("ts,t,h,l,m,mr,e,seq,up,occ,lat_ms,ver\n")
+    with DB_LOCK:
+        rows = DB.execute(
+            f"SELECT r.ts, r.t, r.h, r.l, r.m, r.mr, r.e, r.seq, r.up, v.occ, v.lat_ms, v.ver "
+            f"FROM readings r LEFT JOIN verdicts v "
+            f"  ON v.seq = r.seq AND v.ts >= r.ts - 0.5 AND v.ts <= r.ts + 5 "
+            f"WHERE {where} ORDER BY r.id"
+        ).fetchall()
+    for r in rows:
+        buf.write(",".join("" if v is None else str(v) for v in r) + "\n")
+    return buf.getvalue().encode()
 
 def serve_api(port):
-    pass
+    srv = ThreadingHTTPServer(("0.0.0.0", port), ApiHandler)
+    print(f"[fog] REST API on http://0.0.0.0:{port}/api/status")
+    srv.serve_forever()
 
 def connect_broker(client, host, port):
-    pass
+    delay = 1.0
+    while True:
+        try:
+            client.connect(host, port, keepalive=30)
+            return
+        except OSError as exc:
+            print(f"[fog] broker {host}:{port} unreachable ({exc}) - retry in {delay:.0f}s "
+                  "(is the broker started?)")
+            time.sleep(delay)
+            delay = min(delay * 2, 15.0)
 
 def main():
     pass
