@@ -577,7 +577,94 @@ def connect_broker(client, host, port):
             delay = min(delay * 2, 15.0)
 
 def main():
-    pass
+    global DB, MODEL, EDGE_MODEL, CLOUD, MQTT_CLIENT, INFER_MODE
+    ap = argparse.ArgumentParser(description="EcoBuilding AI fog service")
+    ap.add_argument("--broker", default="127.0.0.1")
+    ap.add_argument("--port", type=int, default=1883)
+    ap.add_argument("--user", default="fog12")
+    ap.add_argument("--client-id", default="equipe12-fog")
+    ap.add_argument("--api-port", type=int, default=8000)
+    ap.add_argument("--no-api", action="store_true",
+                    help="disable the HTTP/REST interface")
+    ap.add_argument("--db", default=str(DEFAULT_DB), help="SQLite file (default fog/data/sensors.db)")
+    ap.add_argument("--model", default=str(DEFAULT_MODEL), help="fog model file (default fog/model_fog.joblib)")
+    ap.add_argument("--rules-only", action="store_true",
+                    help="ignore model_fog.joblib and use the v1 rule")
+    ap.add_argument("--infer-mode", default="local", choices=["local", "cloud"],
+                    help="local = decide in the fog (scenario S2, default); "
+                         "cloud = relay every decision to the Cloud API "
+                         "(scenario S1, needs --cloud-url)")
+    ap.add_argument("--edge-model", default=str(DEFAULT_EDGE_MODEL),
+                    help="edge parameters published on edge/commande/modele (default cloud/edge_model.json)")
+    ap.add_argument("--no-edge-model", action="store_true",
+                    help="do not publish the retained edge model")
+    ap.add_argument("--cloud-url", default=None,
+                    help="Cloud API base URL, e.g. http://127.0.0.1:8001 (enables REST forwarding + model pull)")
+    ap.add_argument("--cloud-poll", type=float, default=30.0,
+                    help="seconds between two model version checks (default 30)")
+    ap.add_argument("--creds", default=None,
+                    help="credentials file (default ~/.ecobuilding-ai/broker.env)")
+    args = ap.parse_args()
+
+    pw = read_password("FOG_PW", args.creds)
+    if not pw:
+        sys.exit(
+            f"No password found for {args.user}.\n"
+            f"Put 'FOG_PW=...' in {args.creds or DEFAULT_CRED_FILE} (or export FOG_PW)."
+        )
+
+    DB = open_database(args.db)
+    INFER_MODE = args.infer_mode
+    if INFER_MODE == "cloud" and not args.cloud_url:
+        sys.exit("--infer-mode cloud requires --cloud-url (the Cloud API base URL)")
+    MODEL = FogModel(args.model, rules_only=args.rules_only)
+    if MODEL.estimator is not None:
+        print(f"[fog] model_fog.joblib loaded: {MODEL.name} v={MODEL.version} ({MODEL.size} bytes)")
+    elif MODEL.error:
+        print(f"[fog] model_fog.joblib NOT usable ({MODEL.error}) - using the rule-based predictor")
+    else:
+        print("[fog] no model_fog.joblib yet - using the rule-based predictor")
+    EDGE_MODEL = None if args.no_edge_model else read_edge_model(args.edge_model)
+    CLOUD = None
+    if args.cloud_url:
+        CLOUD = CloudLink(args.cloud_url, args.cloud_poll, args.model, args.edge_model,
+                          apply_edge_model)
+        CLOUD.stats["pending"] = CLOUD.pending()
+
+    STATS["broker"] = f"{args.broker}:{args.port}"
+    if not args.no_api:
+        threading.Thread(target=serve_api, args=(args.api_port,), daemon=True).start()
+
+    c = mqtt.Client(mqtt.CallbackAPIVersion.VERSION2,
+                    client_id=args.client_id, protocol=mqtt.MQTTv311)
+    c.username_pw_set(args.user, pw)
+    c.reconnect_delay_set(min_delay=1, max_delay=15)
+    c.on_connect = on_connect
+    c.on_disconnect = on_disconnect
+    c.on_message = on_message
+    MQTT_CLIENT = c
+
+    print(f"[fog] service up: broker={args.broker}:{args.port} db={DB.execute('PRAGMA database_list').fetchone()[2]}"
+          + ("" if args.no_api else f" api=http://localhost:{args.api_port}/api/status")
+          + (f" cloud={args.cloud_url}" if args.cloud_url else "")
+          + f" infer={INFER_MODE}")
+    connect_broker(c, args.broker, args.port)
+    if CLOUD is not None:
+        CLOUD.start()
+    try:
+        c.loop_forever(retry_first_connection=False)
+    except KeyboardInterrupt:
+        pass
+    finally:
+        if CLOUD is not None:
+            CLOUD.stop.set()
+        try:
+            c.disconnect()
+        except Exception:
+            pass
+        print("\n[fog] stopped")
+    if FATAL.is_set():
+        sys.exit(1)
 
 if __name__ == "__main__":
     main()
