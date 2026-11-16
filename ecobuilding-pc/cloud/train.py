@@ -29,19 +29,55 @@ EDGE_RULES = HERE / "model_edge_rules.txt"
 EDGE_JSON = HERE / "edge_model.json"
 
 def load_data(path: str, from_db: bool) -> pd.DataFrame:
-    pass
+    if from_db:
+        con = sqlite3.connect(path)
+        df = pd.read_sql_query(
+            "SELECT ts, t, h, l, m, mr, seq, up, probe FROM readings "
+            "WHERE probe = 0 ORDER BY ts", con)
+        con.close()
+        df[LABEL] = ((df["mr"] == 1) | (df["l"] > 1200)).astype(int)
+    else:
+        df = pd.read_csv(path)
+    return df
 
 def split_by_time(df: pd.DataFrame, test_size=0.20, val_size=0.20):
-    pass
+    row_count = len(df)
+    test_count = max(1, int(row_count * test_size))
+    validation_count = max(1, int(row_count * val_size))
+    train_rows = df.iloc[: row_count - validation_count - test_count]
+    validation_rows = df.iloc[row_count - validation_count - test_count: row_count - test_count]
+    test_rows = df.iloc[row_count - test_count:]
+    return train_rows, validation_rows, test_rows
 
 def split_randomly(df: pd.DataFrame, test_size=0.20, val_size=0.20, seed=12):
-    pass
+    from sklearn.model_selection import train_test_split
+    rest, test = train_test_split(df, test_size=test_size, random_state=seed, stratify=df[LABEL])
+    train, val = train_test_split(rest, test_size=val_size / (1 - test_size),
+                                  random_state=seed, stratify=rest[LABEL])
+    return train, val, test
 
 def evaluate(name, y_true, y_pred):
-    pass
+    acc = accuracy_score(y_true, y_pred)
+    pre = precision_score(y_true, y_pred, zero_division=0)
+    rec = recall_score(y_true, y_pred, zero_division=0)
+    f1 = f1_score(y_true, y_pred, zero_division=0)
+    print(f"\n== {name} ==")
+    print(f"  accuracy  : {acc:.3f}")
+    print(f"  precision : {pre:.3f}")
+    print(f"  recall    : {rec:.3f}")
+    print(f"  f1        : {f1:.3f}")
+    print("  confusion :")
+    for row in confusion_matrix(y_true, y_pred):
+        print("   ", row)
+    return {"model": name, "accuracy": round(acc, 4), "precision": round(pre, 4),
+            "recall": round(rec, 4), "f1": round(f1, 4)}
 
 def inference_time(model, X, n=200):
-    pass
+    X = np.asarray(X, dtype=float)[:n]
+    t0 = time.perf_counter()
+    for x in X:
+        model.predict(x.reshape(1, -1))
+    return (time.perf_counter() - t0) / len(X) * 1e6
 
 def train_edge_rules(train: pd.DataFrame, val: pd.DataFrame):
     pass
