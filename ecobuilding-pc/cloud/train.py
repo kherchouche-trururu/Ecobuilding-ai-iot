@@ -80,7 +80,42 @@ def inference_time(model, X, n=200):
     return (time.perf_counter() - t0) / len(X) * 1e6
 
 def train_edge_rules(train: pd.DataFrame, val: pd.DataFrame):
-    pass
+    candidate_thresholds = {1200}
+    threshold_tree = DecisionTreeClassifier(max_depth=3, random_state=12)
+    threshold_tree.fit(train[FEATURES].values, train[LABEL].values)
+    fitted_tree = threshold_tree.tree_
+    for i in range(fitted_tree.node_count):
+        f = fitted_tree.feature[i]
+        if f == 2:
+            candidate_thresholds.add(int(round(fitted_tree.threshold[i])))
+
+    best_rules = None
+    for light_limit in sorted(candidate_thresholds):
+        def as_bit(d: pd.DataFrame):
+            return np.column_stack([
+                (d["l"].values > light_limit).astype(float),
+                d["m"].values.astype(float),
+                d["mr"].values.astype(float),
+            ])
+        Xtr, ytr = as_bit(train), train[LABEL].values
+        Xva, yva = as_bit(val), val[LABEL].values
+        if Xtr[:, 0].std() == 0:
+            continue
+        linear_model = LogisticRegression(C=1.0, max_iter=500)
+        linear_model.fit(Xtr, ytr)
+        weights = linear_model.coef_[0].copy()
+        bias = linear_model.intercept_[0]
+        for scale in (1, 2, 4, 8):
+            scaled_weights = np.rint(weights * scale).astype(int)
+            scaled_bias = int(round(-bias * scale))
+            if not scaled_weights.any():
+                continue
+            predicted = (scaled_bias - scaled_weights[0] * Xva[:, 0] - scaled_weights[1] * Xva[:, 1] - scaled_weights[2] * Xva[:, 2]) <= 0
+            f1 = f1_score(yva, predicted.astype(int), zero_division=0)
+            if best_rules is None or f1 > best_rules["f1_val"]:
+                best_rules = {"l_hi": light_limit, "mr_w": int(scaled_weights[2]), "m_w": int(scaled_weights[1]),
+                        "l_w": int(scaled_weights[0]), "bias": scaled_bias, "f1_val": round(float(f1), 4)}
+    return best_rules, threshold_tree
 
 def predict_edge(em: dict, d: pd.DataFrame):
     pass
