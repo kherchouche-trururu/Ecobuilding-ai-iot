@@ -118,15 +118,24 @@ def train_edge_rules(train: pd.DataFrame, val: pd.DataFrame):
     return best_rules, threshold_tree
 
 def predict_edge(em: dict, d: pd.DataFrame):
-    pass
+    score = (em["bias"]
+             - em["l_w"] * (d["l"].values > em["l_hi"]).astype(int)
+             - em["m_w"] * d["m"].values.astype(int)
+             - em["mr_w"] * d["mr"].values.astype(int))
+    return (score <= 0).astype(int)
 
 class EmWrapper:
 
     def __init__(self, em):
-        pass
+        self.em = em
 
     def predict(self, X):
-        pass
+        l, m, mr = X[:, 2], X[:, 3], X[:, 4]
+        score = (self.em["bias"]
+                 - self.em["l_w"] * (l > self.em["l_hi"]).astype(int)
+                 - self.em["m_w"] * np.asarray(m, dtype=int)
+                 - self.em["mr_w"] * np.asarray(mr, dtype=int))
+        return (score <= 0).astype(int)
 
 def main():
     pass
