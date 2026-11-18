@@ -138,7 +138,134 @@ class EmWrapper:
         return (score <= 0).astype(int)
 
 def main():
-    pass
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--data", default=None, help="CSV path (synthetic or exported)")
+    ap.add_argument("--from-db", default=None, help="SQLite db path instead of CSV")
+    ap.add_argument("--test-size", type=float, default=0.20)
+    ap.add_argument("--val-size", type=float, default=0.20)
+    ap.add_argument("--split", default="chrono", choices=["chrono", "random"],
+                    help="chrono = no-leakage time-ordered split (default); "
+                         "random = conventional but leaky, for comparison")
+    ap.add_argument("--seed", type=int, default=12)
+    ap.add_argument("--no-deploy", action="store_true",
+                    help="do not write fog/model_fog.joblib")
+    args = ap.parse_args()
+
+    if args.from_db:
+        df = load_data(args.from_db, from_db=True)
+        src = f"db:{args.from_db}"
+    elif args.data:
+        df = load_data(args.data, from_db=False)
+        src = f"csv:{args.data}"
+    else:
+        sys.exit("give --data <csv> or --from-db <sqlite>")
+
+    for col in FEATURES:
+        df[col] = pd.to_numeric(df[col], errors="coerce")
+    bad = df[FEATURES].isna().any(axis=1)
+    if bad.any():
+        print(f"[cloud] dropped {int(bad.sum())} rows with non-numeric features")
+        df = df[~bad]
+    if not set(df.columns) >= {LABEL}:
+        sys.exit(f"dataset has no '{LABEL}' column (use --from-db, or generate_data.py)")
+
+    if args.split == "chrono":
+        train, val, test = split_by_time(df, args.test_size, args.val_size)
+        split_desc = (f"chronological (no leakage): train {len(train)} / "
+                      f"val {len(val)} / test {len(test)} rows, time-ordered")
+    else:
+        train, val, test = split_randomly(df, args.test_size, args.val_size, args.seed)
+        split_desc = f"RANDOM split (LEAKY for this generator): {len(train)}/{len(val)}/{len(test)}"
+
+    print(f"[cloud] dataset: {len(df)} rows from {src}")
+    print(f"[cloud] labels : {int(df[LABEL].sum())} occupied / {int((df[LABEL]==0).sum())} empty")
+    print(f"[cloud] split  : {split_desc}")
+    Xtr, ytr = train[FEATURES].values, train[LABEL].values
+    Xva, yva = val[FEATURES].values, val[LABEL].values
+    Xte, yte = test[FEATURES].values, test[LABEL].values
+
+    results = []
+
+    OUT_ARCHIVE.mkdir(exist_ok=True)
+    tree = DecisionTreeClassifier(max_depth=5, random_state=args.seed)
+    tree.fit(Xtr, ytr)
+    _ = evaluate("Reference - DecisionTree d=5 [validation]", yva, tree.predict(Xva))
+    results.append(evaluate("Reference - DecisionTree d=5 [TEST]", yte, tree.predict(Xte)))
+    tpath = OUT_ARCHIVE / "model_tree_d5.joblib"
+    joblib.dump(tree, tpath, compress=3)
+    results[-1]["size_bytes"] = tpath.stat().st_size
+    results[-1]["infer_us"] = round(inference_time(tree, Xte), 1)
+    results[-1]["layer"] = "S2-fog-reference (tree d=5)"
+
+    forest = RandomForestClassifier(n_estimators=100, max_depth=8,
+                                    random_state=args.seed, n_jobs=-1)
+    forest.fit(Xtr, ytr)
+    _ = evaluate("Advanced - RandomForest 100x8 [validation]", yva, forest.predict(Xva))
+    results.append(evaluate("Advanced - RandomForest 100x8 [TEST]", yte, forest.predict(Xte)))
+    fpath = OUT_ARCHIVE / "model_forest.joblib"
+    joblib.dump(forest, fpath, compress=3)
+    results[-1]["size_bytes"] = fpath.stat().st_size
+    results[-1]["infer_us"] = round(inference_time(forest, Xte), 1)
+    results[-1]["layer"] = "S1-cloud-advanced (forest 100x8)"
+
+    em, tiny = train_edge_rules(train, val)
+    if em is None:
+        print("[cloud] could not fit an EM model (no usable light threshold)")
+    else:
+        OUT_ARCHIVE.mkdir(exist_ok=True)
+        EDGE_JSON.write_text(json.dumps(
+            {"l_hi": em["l_hi"], "mr_w": em["mr_w"], "m_w": em["m_w"],
+             "l_w": em["l_w"], "bias": em["bias"],
+             "ver": "em-" + hashlib.sha1(json.dumps(em, sort_keys=True)
+                                         .encode()).hexdigest()[:8],
+             "trained": time.strftime("%Y-%m-%d %H:%M:%S"), "f1_val": em["f1_val"]},
+            indent=1))
+        edge_rules = export_text(tiny, feature_names=FEATURES)
+        EDGE_RULES.write_text(edge_rules)
+        _ = evaluate("Edge candidate - tiny tree d=3 [validation]", yva, tiny.predict(Xva))
+        results.append(evaluate("Edge EM (5 integers) [TEST]", yte,
+                                predict_edge(em, test)))
+        results[-1]["size_bytes"] = EDGE_JSON.stat().st_size
+        results[-1]["infer_us"] = round(inference_time(EmWrapper(em), Xte), 1)
+        results[-1]["layer"] = "S3-edge (EM, 5 integers)"
+        print("\n  EM parameters (sketch.ino EM struct / edge_model.json):")
+        print(f"    {{ l_hi: {em['l_hi']}, mr_w: {em['mr_w']}, m_w: {em['m_w']}, "
+              f"l_w: {em['l_w']}, bias: {em['bias']} }}")
+        print("  tiny-tree rules (for the report, model_edge_rules.txt):")
+        print("  " + edge_rules.replace("\n", "\n  "))
+
+    fog_candidates = results[:2]
+    best = max(fog_candidates, key=lambda r: r["f1"])
+    best_model = forest if "RandomForest" in best["model"] else tree
+    if not args.no_deploy:
+        joblib.dump(best_model, OUT_FOG, compress=3)
+        OUT_ARCHIVE.mkdir(exist_ok=True)
+        joblib.dump(best_model, OUT_ARCHIVE / "model_fog.joblib", compress=3)
+        print(f"\n[cloud] deployed {best['model'].split(' [')[0]} "
+              f"(selected on validation F1={best['f1']}) -> {OUT_FOG}")
+        print("[cloud] restart service.py (or POST /api/reload) to use it")
+    else:
+        print("\n[cloud] --no-deploy: fog model NOT written")
+
+    results_path = OUT_ARCHIVE / "results.csv"
+    with results_path.open("w", newline="") as f:
+        w = csv.DictWriter(f, fieldnames=["model", "layer", "accuracy", "precision",
+                                          "recall", "f1", "size_bytes", "infer_us"])
+        w.writeheader()
+        for r in results:
+            w.writerow(r)
+    print(f"[cloud] metrics table -> {results_path}")
+    print("\n[cloud] compression summary (for section 5 of the report):")
+    for r in results:
+        kb = r.get("size_bytes", 0) / 1024.0
+        print(f"    {r['model'][:38]:38s} size {kb:8.1f} Ko   infer ~{r.get('infer_us','-')} us [I]")
+    if em is not None and len(results) >= 3:
+        loss = best["f1"] - results[-1]["f1"]
+        print(f"    compression loss forest -> EM: {loss:+.4f} F1 (measured, "
+              f"{results[-1]['size_bytes']} B vs {results[1]['size_bytes']/1024:.0f} Ko)")
+    print("\n[cloud] NOTE: on noiseless synthetic data expect ~1.000 everywhere - "
+          "it is a pipeline sanity check, not a result. Retrain on real data "
+          "(--from-db) or noise-injected synthetic data for the report numbers.")
 
 if __name__ == "__main__":
     main()
