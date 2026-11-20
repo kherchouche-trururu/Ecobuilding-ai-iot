@@ -90,7 +90,41 @@ def generate_rows(n_hours: int, seed: int = 12, noise: bool = False):
     return rows
 
 def main():
-    pass
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--hours", type=int, default=24, help="hours of simulated time")
+    ap.add_argument("--out", default=str(Path(__file__).parent / "data" / "dataset.csv"))
+    ap.add_argument("--seed", type=int, default=12,
+                    help="fixes the RNG and rotates the first scenario (E8 "
+                         "reproducibility); the scenario changes every 3 h, so "
+                         "runs shorter than 12 h see only part of the cycle")
+    ap.add_argument("--noise", action="store_true",
+                    help="inject realistic faults (PIR dropouts, stuck sensor, "
+                         "label flips) so the models genuinely differ")
+    ap.add_argument("--into-db", action="store_true",
+                    help="also insert into the real readings table (no labels there)")
+    args = ap.parse_args()
+
+    rows = generate_rows(args.hours, args.seed, args.noise)
+    out = Path(args.out)
+    out.parent.mkdir(parents=True, exist_ok=True)
+    with out.open("w", newline="") as f:
+        w = csv.writer(f)
+        w.writerow(["ts", "t", "h", "l", "m", "mr", "seq", "up", "occupied"])
+        w.writerows(rows)
+    print(f"[synth] wrote {len(rows)} rows -> {out}"
+          + ("  (noise-injected)" if args.noise else "  (noiseless)"))
+    n_occ = sum(r[-1] for r in rows)
+    print(f"[synth] labels: {n_occ} occupied / {len(rows)-n_occ} empty"
+          f" ({n_occ/len(rows)*100:.0f}% / {(len(rows)-n_occ)/len(rows)*100:.0f}%)")
+
+    if args.into_db:
+        db = sqlite3.connect(DB_PATH)
+        db.executemany(
+            "INSERT INTO readings(ts,t,h,l,m,mr,seq,up) VALUES (?,?,?,?,?,?,?,?)",
+            [r[:-1] for r in rows],
+        )
+        db.commit()
+        print(f"[synth] also inserted {len(rows)} rows into {DB_PATH}")
 
 if __name__ == "__main__":
     main()
