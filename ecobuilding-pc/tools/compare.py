@@ -97,13 +97,64 @@ class Prober:
                 self.payload_down = len(msg.payload)
 
     def run(self):
-        pass
+        pw = read_password("EDGE_PW")
+        c = mqtt.Client(mqtt.CallbackAPIVersion.VERSION2, client_id="equipe12-bench")
+        c.username_pw_set("edge12", pw)
+        c.on_message = self._on_message
+        c.connect(self.host, self.port, keepalive=30)
+        c.loop_start()
+        c.subscribe("m2i2a/equipe12/fog/resultats", qos=1)
+        time.sleep(0.5)
+        seq0 = 950000
+        sent = 0
+        try:
+            for i in range(self.n):
+                seq = seq0 + i
+                payload = json.dumps({"t": 21.0, "h": 50.0, "l": 1500, "m": 0,
+                                      "mr": 0, "e": 0, "probe": 1,
+                                      "seq": seq, "up": 0},
+                                     separators=(",", ":"))
+                self.payload_up = len(payload)
+                with self.lock:
+                    self.pending[seq] = time.time()
+                c.publish("m2i2a/equipe12/edge/capteurs", payload, qos=1)
+                sent += 1
+                time.sleep(self.interval)
+            time.sleep(2.0)
+        finally:
+            c.loop_stop()
+            c.disconnect()
+        with self.lock:
+            got = list(self.results)
+        return sent, got
 
 def latency_stats(values):
-    pass
+    if not values:
+        return {"n": 0}
+    ms = sorted(values)
+    return {"n": len(ms), "mean": round(statistics.fmean(ms), 1),
+            "std": round(statistics.pstdev(ms), 1), "min": round(ms[0], 1),
+            "p95": round(ms[max(0, int(len(ms) * 0.95) - 1)], 1),
+            "max": round(ms[-1], 1)}
 
 def time_edge_rules():
-    pass
+    import random
+    rng = random.Random(7)
+    em = json.loads((CLOUD_DIR / "edge_model.json").read_text())
+    t0 = time.perf_counter()
+    n = 2000
+    for _ in range(n):
+        l, m, mr = rng.randrange(0, 4096), rng.randint(0, 1), rng.randint(0, 1)
+        score = em["bias"]
+        if l > em["l_hi"]:
+            score -= em["l_w"]
+        if m:
+            score -= em["m_w"]
+        if mr:
+            score -= em["mr_w"]
+        occ = 1 if score <= 0 else 0
+    dt = (time.perf_counter() - t0) / n * 1e6
+    return dt, occ is not None
 
 def main():
     pass
