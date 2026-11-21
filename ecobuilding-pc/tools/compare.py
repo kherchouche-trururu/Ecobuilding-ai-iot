@@ -48,21 +48,53 @@ def estimate_energy():
                    "why": "same as S2 for the node (cloud leg is on the fog)"}}
 
 def read_password(key):
-    pass
+    if os.environ.get(key):
+        return os.environ[key]
+    f = DEFAULT_CRED_FILE
+    if f.is_file():
+        for line in f.read_text().splitlines():
+            line = line.strip()
+            if line.startswith(key + "="):
+                return line.split("=", 1)[1].strip()
+    return ""
 
 def get_json(url, timeout=8):
-    pass
+    with urllib.request.urlopen(url, timeout=timeout) as r:
+        return json.loads(r.read())
 
 def wait_for_server(url, deadline_s=25):
-    pass
+    t0 = time.time()
+    while time.time() - t0 < deadline_s:
+        try:
+            if get_json(url).get("ok"):
+                return True
+        except (urllib.error.URLError, OSError, ValueError):
+            pass
+        time.sleep(0.4)
+    return False
 
 class Prober:
 
     def __init__(self, host, port, n, interval):
-        pass
+        self.host, self.port, self.n, self.interval = host, port, n, interval
+        self.pending = {}
+        self.results = []
+        self.lock = threading.Lock()
+        self.client = None
+        self.payload_up = None
+        self.payload_down = None
 
     def _on_message(self, c, u, msg):
-        pass
+        try:
+            d = json.loads(msg.payload)
+        except (json.JSONDecodeError, UnicodeDecodeError):
+            return
+        with self.lock:
+            t0 = self.pending.pop(d.get("seq"), None)
+            if t0 is not None:
+                self.results.append(((time.time() - t0) * 1000.0,
+                                     d.get("lat_ms"), d.get("ver"), d.get("occ")))
+                self.payload_down = len(msg.payload)
 
     def run(self):
         pass
