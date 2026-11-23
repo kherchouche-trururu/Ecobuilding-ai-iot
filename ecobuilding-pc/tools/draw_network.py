@@ -19,16 +19,31 @@ ax.set_ylim(0, 100)
 ax.axis("off")
 
 def rounded_box(x, y, w, h, fc, ec, lw=1.6, r=0.6, z=2):
-    pass
+    ax.add_patch(FancyBboxPatch((x, y), w, h, boxstyle=f"round,pad=0,rounding_size={r}",
+                                fc=fc, ec=ec, lw=lw, zorder=z))
 
 def zone(x, y, w, h, color, bg, title, subtitle, why):
-    pass
+    rounded_box(x, y, w, h, bg, color, lw=2.2, r=1.2, z=1)
+    ax.text(x + 1.5, y + h - 1.7, title, fontsize=17, fontweight="bold", color=color,
+            va="top", ha="left", zorder=3)
+    if subtitle:
+        ax.text(x + 12.0, y + h - 1.9, subtitle, fontsize=9.6, color="#444444", va="top",
+                zorder=3)
+    if why:
+        ax.text(x + 1.5, y + 0.9, why, fontsize=9.3, style="italic", color="#333333",
+                va="bottom", ha="left", zorder=3)
 
 def box(x, y, w, h, title, lines, color, title_fs=11, body_fs=8.6):
-    pass
+    rounded_box(x, y, w, h, "white", color)
+    ax.text(x + w / 2, y + h - 1.1, title, fontsize=title_fs, fontweight="bold",
+            color=color, ha="center", va="top", zorder=3)
+    ax.text(x + w / 2, y + h - 3.6, "\n".join(lines), fontsize=body_fs, color="#222222",
+            ha="center", va="top", linespacing=1.4, zorder=3)
 
 def badge(x, y, num, color):
-    pass
+    ax.add_patch(Circle((x, y), 1.0, fc=color, ec="white", lw=1.3, zorder=8))
+    ax.text(x, y, str(num), color="white", fontsize=7.8 if len(str(num)) > 1 else 8.6,
+            fontweight="bold", ha="center", va="center", zorder=9)
 
 def arrow(p1, p2, num="", color=INK, ls="-", rad=0.0, both=False):
     pass
