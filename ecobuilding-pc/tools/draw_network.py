@@ -46,10 +46,26 @@ def badge(x, y, num, color):
             fontweight="bold", ha="center", va="center", zorder=9)
 
 def arrow(p1, p2, num="", color=INK, ls="-", rad=0.0, both=False):
-    pass
+    style = "<|-|>" if both else "-|>"
+    ax.add_patch(FancyArrowPatch(p1, p2, arrowstyle=style, mutation_scale=18, lw=1.8,
+                                 color=color, linestyle=ls, zorder=6,
+                                 connectionstyle=f"arc3,rad={rad}"))
+    if num != "":
+        badge((p1[0] + p2[0]) / 2, (p1[1] + p2[1]) / 2, num, color)
 
 def legend(x, y, w, h, items, title=None):
-    pass
+    rounded_box(x, y, w, h, "white", "#bbbbbb", lw=1.0, r=0.5, z=4)
+    n = len(items)
+    step = (h - 0.6) / n
+    y0 = y + h - step / 2 - 0.1
+    if title:
+        ax.text(x + 1.0, y + h - 0.9, title, fontsize=8.8, fontweight="bold",
+                color="#333333", va="top", zorder=5)
+        y0 -= 1.2
+    for i, (num, color, text) in enumerate(items):
+        yy = y0 - i * step + (1.2 if title else 0)
+        badge(x + 2.0, yy, num, color)
+        ax.text(x + 3.6, yy, text, fontsize=8.6, color="#222222", va="center", zorder=5)
 
 ax.text(50, 98.6, "Architecture Edge - Fog - Cloud d'EcoBuilding AI", fontsize=22,
         fontweight="bold", ha="center", va="center", color="#1a1a1a")
