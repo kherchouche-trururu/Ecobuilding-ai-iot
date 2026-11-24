@@ -51,7 +51,44 @@ def on_disconnect(c, u, f, rc, props=None):
     line("connect", "broker connection lost - reconnecting...")
 
 def on_message(c, u, msg):
-    pass
+    try:
+        d = json.loads(msg.payload)
+    except (json.JSONDecodeError, UnicodeDecodeError):
+        return
+    now = datetime.datetime.now().isoformat(timespec="seconds")
+    if msg.topic == TOPIC_SENSORS:
+        with LOCK:
+            LAST[d.get("seq")] = d
+            if len(LAST) > 500:
+                for k in sorted(LAST)[:-250]:
+                    del LAST[k]
+        line("capteurs",
+             f"t={d.get('t', float('nan')):5.1f}C h={d.get('h', float('nan')):5.1f}% "
+             f"l={d.get('l', -1):4d} m={d.get('m')} mr={d.get('mr')} "
+             f"e={d.get('e')} seq={d.get('seq')}"
+             + (" [probe]" if d.get("probe") else ""))
+        if d.get("probe") == 1:
+            return
+        header_needed = not CSV_PATH.exists() or CSV_PATH.stat().st_size == 0
+        with CSV_PATH.open("a", newline="") as f:
+            w = csv.writer(f)
+            if header_needed:
+                w.writerow(CSV_HEADER)
+            w.writerow([now, d.get("t"), d.get("h"), d.get("l"), d.get("m"),
+                        d.get("mr", ""), d.get("e", ""), d.get("seq", "")])
+    elif msg.topic == TOPIC_VERDICTS:
+        r = LAST.pop(d.get("seq"), None)
+        edge = f", edge said {d.get('e')}" if d.get("e") in (0, 1) else ""
+        agree = ""
+        if r is not None and d.get("e") in (0, 1):
+            agree = "" if r.get("e") == d.get("e") else "  <-- EDGE/FOG DISAGREE"
+        line("verdict",
+             f"seq={d.get('seq')} -> {d.get('pred')} (occ={d.get('occ')}{edge})"
+             f"{agree}")
+    elif msg.topic == TOPIC_STATUS:
+        line("status", json.dumps(d))
+    elif msg.topic == TOPIC_MODEL:
+        line("modele", f"edge model update published: {json.dumps(d)}")
 
 def main():
     pass
