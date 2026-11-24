@@ -91,7 +91,47 @@ def on_message(c, u, msg):
         line("modele", f"edge model update published: {json.dumps(d)}")
 
 def main():
-    pass
+    ap = argparse.ArgumentParser(description="EcoBuilding AI terminal dashboard (5.2)")
+    ap.add_argument("--broker", default="127.0.0.1")
+    ap.add_argument("--port", type=int, default=1883)
+    ap.add_argument("--client-id", default="equipe12-dash")
+    ap.add_argument("--creds", default=None,
+                    help="credentials file (default ~/.ecobuilding-ai/broker.env)")
+    ap.add_argument("--csv", default=None,
+                    help="CSV log path (default tools/log.csv next to this script)")
+    args = ap.parse_args()
+    if args.csv:
+        global CSV_PATH
+        CSV_PATH = Path(args.csv)
+
+    pw = read_password("FOG_PW", args.creds)
+    if not pw:
+        sys.exit(f"No password found for fog12.\n"
+                 f"Put 'FOG_PW=...' in {args.creds or DEFAULT_CRED_FILE} (or export FOG_PW).")
+
+    c = mqtt.Client(mqtt.CallbackAPIVersion.VERSION2,
+                    client_id=args.client_id, protocol=mqtt.MQTTv311)
+    c.username_pw_set("fog12", pw)
+    c.reconnect_delay_set(min_delay=1, max_delay=15)
+    c.on_connect = on_connect
+    c.on_disconnect = on_disconnect
+    c.on_message = on_message
+    print(f"[dash] connecting to {args.broker}:{args.port} (CSV log: {CSV_PATH})")
+    try:
+        c.connect(args.broker, args.port, keepalive=30)
+    except OSError as exc:
+        sys.exit(f"[dash] broker {args.broker}:{args.port} unreachable ({exc}) - "
+                 "is the broker started?")
+    try:
+        c.loop_forever()
+    except KeyboardInterrupt:
+        pass
+    finally:
+        try:
+            c.disconnect()
+        except Exception:
+            pass
+        print("\n[dash] stopped")
 
 if __name__ == "__main__":
     main()
