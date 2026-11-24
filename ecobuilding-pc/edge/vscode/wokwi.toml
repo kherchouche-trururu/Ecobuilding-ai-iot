@@ -1,0 +1,5 @@
+[wokwi]
+version = 1
+firmware = 'target/esp32dev-arduino/sketch.bin'
+elf = 'target/esp32dev-arduino/sketch.elf'
+
