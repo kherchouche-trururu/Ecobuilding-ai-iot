@@ -56,18 +56,59 @@ def sensor_values(scenario, hour, rng):
     return round(temperature, 1), round(max(15, min(95, humidity)), 1), int(max(0, min(4095, light_level))), occupied
 
 def plausible(t, h, l):
-    pass
+    return (not math.isnan(t) and not math.isnan(h)
+            and -10 < t < 60 and 0 <= h <= 100 and 0 <= l <= 4095)
 
 def edge_infer(l, m, mr, em):
-    pass
+    score = em["bias"]
+    if l > em["l_hi"]:
+        score -= em["l_w"]
+    if m:
+        score -= em["m_w"]
+    if mr:
+        score -= em["mr_w"]
+    return 1 if score <= 0 else 0
 
 class EdgeNode:
 
     def __init__(self, args):
-        pass
+        self.args = args
+        self.rng = random.Random(args.seed)
+        self.seq = 0
+        self.t0 = time.time()
+        self.hold = 0
+        self.last_motion = -1e9
+        self.em = dict(EM_DEFAULT, ver="default")
+        self.buf = deque()
+        self.n_dropped = 0
+        self.n_sent = 0
+        self.n_implausible = 0
+        self.n_fault_now = 0
+        self.next_fault = time.time() + args.fault_every
+        self.client = None
+        self.lock = threading.Lock()
+        self.fatal = threading.Event()
 
     def sample(self):
-        pass
+        hour = time.localtime().tm_hour
+        t, h, l, occ = sensor_values(self.args.scenario, hour, self.rng)
+        if self.hold > 0:
+            m, self.hold = 1, self.hold - 1
+        else:
+            m = 1 if (occ and self.rng.random() < 0.8) else 0
+            if m:
+                self.hold = 3
+        if m:
+            self.last_motion = time.time()
+        mr = 1 if (m or time.time() - self.last_motion < 90) else 0
+        if self.args.fault == "sensor":
+            if time.time() >= self.next_fault:
+                self.n_fault_now, self.next_fault = 3, time.time() + self.args.fault_every
+            if self.n_fault_now > 0:
+                self.n_fault_now -= 1
+                t, h, l = self.rng.choice([(float("nan"), h, l), (t, h, 5000), (85.0, h, l),
+                                           (t, h, -20)])
+        return {"t": t, "h": h, "l": l, "m": m, "mr": mr}, occ
 
     def step(self):
         pass
