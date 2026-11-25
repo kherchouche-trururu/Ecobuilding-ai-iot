@@ -111,7 +111,26 @@ class EdgeNode:
         return {"t": t, "h": h, "l": l, "m": m, "mr": mr}, occ
 
     def step(self):
-        pass
+        raw, _ = self.sample()
+        t, h, l, m, mr = raw["t"], raw["h"], raw["l"], raw["m"], raw["mr"]
+        if not plausible(t, h, l):
+            self.n_implausible += 1
+            print(f"[edge] implausible reading dropped (t={t}, h={h}, l={l})")
+            return
+        e = edge_infer(l, m, mr, self.em)
+        payload = {"t": t, "h": h, "l": l, "m": m, "mr": mr, "e": e,
+                   "seq": self.seq, "up": int((time.time() - self.t0) * 1000)}
+        self.seq += 1
+        if self.args.fault == "loss" and self.rng.random() < 0.3:
+            print(f"[edge] sample seq={payload['seq']} lost on the wire (fault injection)")
+            return
+        with self.lock:
+            self.buf.append(payload)
+            while len(self.buf) > self.args.buffer:
+                self.buf.popleft()
+                self.n_dropped += 1
+        online = self.flush()
+        print(f"[edge-sim] {'' if online else '(buffered) '}{dumps(payload)}")
 
     def flush(self):
         pass
