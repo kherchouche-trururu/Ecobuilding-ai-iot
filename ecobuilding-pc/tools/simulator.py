@@ -133,16 +133,36 @@ class EdgeNode:
         print(f"[edge-sim] {'' if online else '(buffered) '}{dumps(payload)}")
 
     def flush(self):
-        pass
+        with self.lock:
+            if self.client is None or not self.client.is_connected():
+                return False
+            while self.buf:
+                p = self.buf.popleft()
+                self.client.publish(TOPIC_SENSORS, dumps(p), qos=1)
+                self.n_sent += 1
+            return True
 
     def publish_status(self):
-        pass
+        st = {"node": "edge-sim", "wifi": "ok", "rssi": -38 - self.rng.randint(0, 12),
+              "ip": self.args.ip or "", "buf": len(self.buf), "dropped": self.n_dropped,
+              "seq": self.seq, "up": int((time.time() - self.t0) * 1000),
+              "sent": self.n_sent, "implausible": self.n_implausible,
+              "model": self.em.get("ver", "default"), "fault": self.args.fault}
+        if self.client is not None and self.client.is_connected():
+            self.client.publish(TOPIC_STATUS, dumps(st), qos=1, retain=True)
 
 def dumps(obj):
-    pass
+    return json.dumps(obj, separators=(",", ":"))
 
 def local_ip(broker, port):
-    pass
+    try:
+        s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+        s.connect((broker, port))
+        ip = s.getsockname()[0]
+        s.close()
+        return ip
+    except OSError:
+        return ""
 
 def main():
     pass
