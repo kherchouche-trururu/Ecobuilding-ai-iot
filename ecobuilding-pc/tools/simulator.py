@@ -165,7 +165,107 @@ def local_ip(broker, port):
         return ""
 
 def main():
-    pass
+    ap = argparse.ArgumentParser(description="EcoBuilding AI emulated edge node (F.4 option E)")
+    ap.add_argument("--broker", default="127.0.0.1")
+    ap.add_argument("--port", type=int, default=1883)
+    ap.add_argument("--interval", type=float, default=2.5)
+    ap.add_argument("--scenario", default="workday",
+                    choices=["empty", "busy", "workday", "evening", "random"])
+    ap.add_argument("--fault", default="none", choices=["none", "sensor", "loss"],
+                    help="anomaly injection for the demo (see module docstring)")
+    ap.add_argument("--fault-every", type=float, default=20.0,
+                    help="seconds between two faulty bursts (fault=sensor)")
+    ap.add_argument("--buffer", type=int, default=240,
+                    help="readings kept while the broker is unreachable (240 = 10 min)")
+    ap.add_argument("--status-every", type=float, default=30.0,
+                    help="seconds between two status messages")
+    ap.add_argument("--duration", type=float, default=0.0,
+                    help="stop after N seconds (0 = run until Ctrl+C)")
+    ap.add_argument("--seed", type=int, default=42)
+    ap.add_argument("--client-id", default="equipe12-edge-sim")
+    ap.add_argument("--creds", default=None,
+                    help="credentials file (default ~/.ecobuilding-ai/broker.env)")
+    args = ap.parse_args()
+    args.ip = local_ip(args.broker, args.port)
+
+    pw = read_password("EDGE_PW", args.creds)
+    if not pw:
+        sys.exit(
+            f"No password found for edge12.\n"
+            f"Put 'EDGE_PW=...' in {args.creds or DEFAULT_CRED_FILE} (or export EDGE_PW)."
+        )
+    node = EdgeNode(args)
+
+    def on_connect(c, u, f, rc, props=None):
+        if rc == 0:
+            print(f"[edge-sim] connected to {args.broker}")
+            c.subscribe(TOPIC_VERDICTS, qos=1)
+            c.subscribe(TOPIC_MODEL, qos=1)
+            node.publish_status()
+            node.flush()
+        else:
+            hint = " (5 = not authorised: check EDGE_PW in broker.env)" if rc == 5 else ""
+            print(f"[edge-sim] connect failed rc={rc}{hint}")
+            if rc in (4, 5):
+                node.fatal.set()
+
+    def on_disconnect(c, u, f, rc, props=None):
+        if not node.fatal.is_set():
+            print("[edge-sim] broker connection lost - reconnecting, samples are buffered")
+
+    def on_message(c, u, msg):
+        try:
+            d = json.loads(msg.payload)
+        except (json.JSONDecodeError, UnicodeDecodeError):
+            return
+        if msg.topic == TOPIC_VERDICTS:
+            print(f"[edge-sim] fog says: {dumps(d)}")
+        elif msg.topic == TOPIC_MODEL:
+            try:
+                node.em = {k: int(d[k]) for k in ("l_hi", "mr_w", "m_w", "l_w", "bias")}
+                node.em["ver"] = str(d.get("ver", "unknown"))
+            except (KeyError, TypeError, ValueError) as exc:
+                print(f"[edge-sim] bad model update ignored ({exc})")
+                return
+            print(f"[edge-sim] model update applied: {dumps(node.em)}")
+
+    c = mqtt.Client(mqtt.CallbackAPIVersion.VERSION2,
+                    client_id=args.client_id, protocol=mqtt.MQTTv311)
+    c.username_pw_set("edge12", pw)
+    c.reconnect_delay_set(min_delay=1, max_delay=10)
+    c.on_connect = on_connect
+    c.on_disconnect = on_disconnect
+    c.on_message = on_message
+    node.client = c
+    c.connect_async(args.broker, args.port, keepalive=30)
+    c.loop_start()
+
+    print(f"[edge-sim] publishing every {args.interval}s "
+          f"(scenario={args.scenario}, fault={args.fault}). Ctrl+C to stop.")
+    next_status = time.time() + args.status_every
+    t_end = time.time() + args.duration if args.duration > 0 else None
+    try:
+        while True:
+            step_start = time.time()
+            node.step()
+            if node.fatal.is_set():
+                sys.exit("[edge-sim] stopping: credentials refused by the broker")
+            if time.time() >= next_status:
+                node.publish_status()
+                next_status = time.time() + args.status_every
+            if t_end is not None and time.time() >= t_end:
+                break
+            time.sleep(max(0.0, args.interval - (time.time() - step_start)))
+    except KeyboardInterrupt:
+        pass
+    finally:
+        c.loop_stop()
+        try:
+            c.disconnect()
+        except Exception:
+            pass
+        print(f"\n[edge-sim] stopped: {node.n_sent} published, {node.n_implausible} "
+              f"implausible dropped, {node.n_dropped} lost (buffer full)")
 
 if __name__ == "__main__":
     main()
