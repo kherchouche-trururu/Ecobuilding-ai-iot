@@ -1,0 +1,3 @@
+PASS=42 FAIL=0 SKIP=1   Fri Dec  4 17:57:35 CET 2026
+latency30:  mean :     44.8 ms
+latency100: mean :     43.9 ms  std=2.7
