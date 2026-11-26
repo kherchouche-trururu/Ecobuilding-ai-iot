@@ -1,0 +1,55 @@
+services:
+  mosquitto:
+    image: eclipse-mosquitto:2
+    container_name: ecobuilding-mosquitto
+    restart: unless-stopped
+    ports:
+      - "1883:1883"
+    volumes:
+      - ./broker/mosquitto:/mosquitto/config:ro
+      - mosquitto_data:/mosquitto/data
+
+  cloud:
+    build:
+      context: .
+      dockerfile: cloud/Dockerfile
+    container_name: ecobuilding-cloud
+    restart: unless-stopped
+    command: ["python", "-u", "cloud/server.py", "--port", "8001"]
+    ports:
+      - "8001:8001"
+    volumes:
+      - ./cloud:/app/cloud
+
+  fog:
+    build:
+      context: .
+      dockerfile: fog/Dockerfile
+    container_name: ecobuilding-fog
+    restart: unless-stopped
+    command: ["python", "-u", "fog/service.py", "--broker", "mosquitto",
+              "--cloud-url", "http://cloud:8001", "--api-port", "8000"]
+    environment:
+      FOG_PW: ${FOG_PW:?set FOG_PW in .env}
+    ports:
+      - "8000:8000"
+    depends_on:
+      - mosquitto
+      - cloud
+    volumes:
+      - fog_data:/app/fog/data
+      - ./cloud/edge_model.json:/app/cloud/edge_model.json:ro
+
+  nodered:
+    image: nodered/node-red
+    container_name: ecobuilding-nodered
+    restart: unless-stopped
+    ports:
+      - "1880:1880"
+    volumes:
+      - nodered_data:/data
+
+volumes:
+  mosquitto_data:
+  nodered_data:
+  fog_data:
