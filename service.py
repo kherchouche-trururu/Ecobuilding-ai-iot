@@ -198,10 +198,41 @@ class ApiHandler(BaseHTTPRequestHandler):
         pass
 
 def serve_api(port):
-    pass
+    srv = ThreadingHTTPServer(("0.0.0.0", port), ApiHandler)
+    print(f"[fog] REST API on http://0.0.0.0:{port}/api/status")
+    srv.serve_forever()
 
 def main():
-    pass
+    ap = argparse.ArgumentParser(description="EcoBuilding AI fog service")
+    ap.add_argument("--broker", default="127.0.0.1")
+    ap.add_argument("--port", type=int, default=1883)
+    ap.add_argument("--user", default="fog12")
+    ap.add_argument("--api-port", type=int, default=8000)
+    ap.add_argument("--no-api", action="store_true",
+                    help="disable the HTTP/REST interface")
+    args = ap.parse_args()
+
+    if not FOG_PW:
+        sys.exit(
+            f"No password found for fog12.\n"
+            f"Put 'FOG_PW=...' in {CRED_FILE} (or export FOG_PW)."
+        )
+
+    STATS["broker"] = f"{args.broker}:{args.port}"
+    if not args.no_api:
+        threading.Thread(target=serve_api, args=(args.api_port,),
+                         daemon=True).start()
+
+    c = mqtt.Client(mqtt.CallbackAPIVersion.VERSION2,
+                    client_id="equipe12-fog", protocol=mqtt.MQTTv311)
+    c.username_pw_set(args.user, FOG_PW)
+    c.on_connect = on_connect
+    c.on_disconnect = on_disconnect
+    c.on_message = on_message
+    c.connect(args.broker, args.port, keepalive=30)
+    print(f"[fog] service up: broker={args.broker}:{args.port} db={DB_PATH}"
+          + ("" if args.no_api else f" api=http://localhost:{args.api_port}/api/status"))
+    c.loop_forever()
 
 if __name__ == "__main__":
     main()
