@@ -1,0 +1,12 @@
+{
+  "name": "ecobuilding-edge",
+  "version": "1.0.0",
+  "description": "EcoBuilding AI Team 12 - ESP32 edge node (Wokwi simulation)",
+  "main": "src/sketch.ino",
+  "keywords": ["esp32", "wokwi", "mqtt", "iot"],
+  "scripts": {
+    "build": "arduino-cli compile --fqbn esp32:esp32:esp32 src/sketch.ino",
+    "sim": "wokwi-cli ."
+  },
+  "license": "MIT"
+}
