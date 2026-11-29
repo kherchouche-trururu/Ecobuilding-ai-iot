@@ -78,13 +78,25 @@ except Exception:
     print("[fog] no model_fog.joblib yet - using the rule-based predictor")
 
 def predict(d: dict) -> dict:
-    pass
+    mr = d.get("mr", d.get("m", 0))
+    if MODEL is not None:
+        x = [[d["t"], d["h"], d["l"], d["m"], mr]]
+        occ = int(MODEL.predict(x)[0])
+        return {"pred": "occupee" if occ else "vide", "occ": occ}
+    occ = 1 if (mr == 1 or d["l"] > 2000) else 0
+    return {"pred": "occupee" if occ else "vide", "occ": occ}
 
 def on_connect(client, userdata, flags, reason_code, properties):
-    pass
+    if reason_code == 0:
+        print(f"[fog] connected, subscribing {ROOT}#")
+        client.subscribe(ROOT + "#", qos=1)
+        STATS["mqtt_ok"] = True
+    else:
+        print(f"[fog] connect failed, reason_code={reason_code}")
+        sys.exit(1)
 
 def on_disconnect(client, userdata, flags, reason_code, properties):
-    pass
+    STATS["mqtt_ok"] = False
 
 def on_message(client, userdata, msg):
     pass
