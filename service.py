@@ -99,12 +99,63 @@ def on_disconnect(client, userdata, flags, reason_code, properties):
     STATS["mqtt_ok"] = False
 
 def on_message(client, userdata, msg):
-    pass
+    try:
+        d = json.loads(msg.payload)
+    except json.JSONDecodeError:
+        print(f"[fog] bad json on {msg.topic}: {msg.payload[:60]!r}")
+        return
+
+    if msg.topic.endswith("edge/capteurs"):
+        t_recv = time.time()
+        e_verdict = d.get("e", -1)
+        with DB_LOCK:
+            DB.execute(
+                "INSERT INTO readings(ts,t,h,l,m,mr,e,seq,up) VALUES (?,?,?,?,?,?,?,?,?)",
+                (t_recv, d["t"], d["h"], d["l"], d["m"], d.get("mr", d["m"]),
+                 e_verdict, d.get("seq", -1), d.get("up", 0)),
+            )
+            DB.commit()
+        verdict = predict(d)
+        lat_ms = (time.time() - t_recv) * 1000.0
+        out = json.dumps(
+            {
+                "seq": d.get("seq", -1),
+                "pred": verdict["pred"],
+                "occ": verdict["occ"],
+                "e": e_verdict,
+                "t": d["t"],
+                "h": d["h"],
+                "l": d["l"],
+                "m": d["m"],
+                "ts": int(time.time()),
+            }
+        )
+        with DB_LOCK:
+            DB.execute(
+                "INSERT INTO verdicts(ts,seq,occ,e,t,h,l,m,mr,lat_ms) "
+                "VALUES (?,?,?,?,?,?,?,?,?,?)",
+                (time.time(), d.get("seq", -1), verdict["occ"], e_verdict,
+                 d["t"], d["h"], d["l"], d["m"], d.get("mr", d["m"]), lat_ms),
+            )
+            DB.commit()
+        client.publish(ROOT + "fog/resultats", out, qos=1)
+        STATS["n_rx"] += 1
+        STATS["n_verdicts"] += 1
+        STATS["last_verdict"] = out
+        print(f"[fog] seq={d.get('seq')} t={d['t']}C h={d['h']}% l={d['l']} m={d['m']}"
+              f" mr={d.get('mr', '?')} e={e_verdict} -> {verdict['pred']}")
+    elif msg.topic.endswith("edge/status"):
+        print(f"[edge-status] {d}")
 
 class ApiHandler(BaseHTTPRequestHandler):
 
     def _send(self, obj, code=200):
-        pass
+        body = json.dumps(obj, ensure_ascii=False).encode()
+        self.send_response(code)
+        self.send_header("Content-Type", "application/json; charset=utf-8")
+        self.send_header("Content-Length", str(len(body)))
+        self.end_headers()
+        self.wfile.write(body)
 
     def do_GET(self):
         pass
