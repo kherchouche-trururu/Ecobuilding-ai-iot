@@ -158,7 +158,41 @@ class ApiHandler(BaseHTTPRequestHandler):
         self.wfile.write(body)
 
     def do_GET(self):
-        pass
+        u = urlparse(self.path)
+        q = parse_qs(u.query)
+        if u.path == "/api/health":
+            self._send({"ok": True})
+        elif u.path == "/api/status":
+            with DB_LOCK:
+                n_read = DB.execute("SELECT COUNT(*) FROM readings").fetchone()[0]
+                n_ver = DB.execute("SELECT COUNT(*) FROM verdicts").fetchone()[0]
+            self._send({
+                "service": "equipe12-fog", "uptime_s": round(time.time() - START_TS, 1),
+                "mqtt": STATS["mqtt_ok"], "broker": STATS["broker"],
+                "model": "model_fog.joblib" if MODEL is not None else "rules-v1",
+                "readings": n_read, "verdicts": n_ver,
+                "last_verdict": json.loads(STATS["last_verdict"]) if STATS["last_verdict"] else None,
+            })
+        elif u.path == "/api/readings":
+            n = min(int(q.get("n", ["20"])[0]), 1000)
+            with DB_LOCK:
+                rows = DB.execute(
+                    "SELECT ts,t,h,l,m,mr,e,seq FROM readings ORDER BY id DESC LIMIT ?",
+                    (n,)).fetchall()
+            keys = ["ts", "t", "h", "l", "m", "mr", "e", "seq"]
+            self._send([dict(zip(keys, r)) for r in reversed(rows)])
+        elif u.path == "/api/verdicts":
+            n = min(int(q.get("n", ["20"])[0]), 1000)
+            with DB_LOCK:
+                rows = DB.execute(
+                    "SELECT ts,seq,occ,e,t,h,l,m,mr,lat_ms FROM verdicts "
+                    "ORDER BY id DESC LIMIT ?", (n,)).fetchall()
+            keys = ["ts", "seq", "occ", "e", "t", "h", "l", "m", "mr", "lat_ms"]
+            self._send([dict(zip(keys, r)) for r in reversed(rows)])
+        else:
+            self._send({"error": "unknown endpoint",
+                        "routes": ["/api/health", "/api/status",
+                                   "/api/readings", "/api/verdicts"]}, 404)
 
     def log_message(self, fmt, *args):
         pass
