@@ -17,14 +17,50 @@ DB_PATH = Path(__file__).resolve().parent / "data" / "sensors.db"
 CRED_FILE = Path.home() / ".ecobuilding-ai" / "broker.env"
 
 def read_credentials():
-    pass
+    creds = {}
+    if CRED_FILE.is_file():
+        for line in CRED_FILE.read_text().splitlines():
+            line = line.strip()
+            if line and not line.startswith("#") and "=" in line:
+                k, v = line.split("=", 1)
+                creds[k.strip()] = v.strip()
+    return creds
 
 CREDS = read_credentials()
 EDGE_PW = os.environ.get("EDGE_PW", CREDS.get("EDGE_PW", ""))
 FOG_PW = os.environ.get("FOG_PW", CREDS.get("FOG_PW", ""))
 
 def init_database():
-    pass
+    DB_PATH.parent.mkdir(parents=True, exist_ok=True)
+    db = sqlite3.connect(DB_PATH, check_same_thread=False)
+    db.execute(
+        """CREATE TABLE IF NOT EXISTS readings(
+               id     INTEGER PRIMARY KEY AUTOINCREMENT,
+               ts     REAL,      -- fog receive time (unix seconds)
+               t      REAL,      -- temperature degC
+               h      REAL,      -- humidity %
+               l      INTEGER,   -- LDR raw ADC 0..4095
+               m      INTEGER,   -- motion NOW (PIR instantaneous)
+               mr     INTEGER,   -- motion RECENT (PIR in last 90 s, edge latch)
+               e      INTEGER,   -- EDGE inference verdict (S1), -1 if absent
+               seq    INTEGER,   -- edge message counter
+               up     INTEGER    -- edge uptime ms
+           )"""
+    )
+    db.execute(
+        """CREATE TABLE IF NOT EXISTS verdicts(
+               id     INTEGER PRIMARY KEY AUTOINCREMENT,
+               ts     REAL,      -- fog verdict time (unix seconds)
+               seq    INTEGER,   -- edge message counter this verdict answers
+               occ    INTEGER,   -- fog verdict 0/1
+               e      INTEGER,   -- edge verdict 0/1 (for agreement metrics)
+               t      REAL, h REAL, l INTEGER, m INTEGER, mr INTEGER,
+               lat_ms REAL       -- fog-side processing latency (ms)
+           )"""
+    )
+    db.execute("CREATE INDEX IF NOT EXISTS idx_ts ON readings(ts)")
+    db.commit()
+    return db
 
 DB = init_database()
 DB_LOCK = threading.Lock()
