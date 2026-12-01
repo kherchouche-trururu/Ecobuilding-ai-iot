@@ -1,0 +1,4 @@
+model,layer,accuracy,precision,recall,f1,size_bytes,infer_us
+Reference - DecisionTree d=5 [TEST],S2-fog-reference (tree d=5),0.9792,0.9806,0.989,0.9848,2563,286.3
+Advanced - RandomForest 100x8 [TEST],S1-cloud-advanced (forest 100x8),0.9792,0.9806,0.989,0.9848,565255,69237.0
+Edge EM (5 integers) [TEST],"S3-edge (EM, 5 integers)",0.9792,0.9806,0.989,0.9848,139,16.5
