@@ -1,0 +1,4 @@
+scenario,decision_latency_ms,latency_label,network_up_B_min,network_down_B_min,model_size_B,model_quality_f1,robustness
+S3 tout-Edge (EM in the node),0.0022,[I] (simulated node; firmware order: ~1 us),0,0,139,0.9848,broker down: keeps deciding + buffers 240 samples (10 min) [M]; no dependency on fog/cloud
+S2 Fog (model_fog.joblib in the fog),4.3,"[M] RTT edge->fog->edge, std 2.3 ms, p95 6.7 ms (n=30)",2112,3216,2563,0.9848,broker down: fog keeps its data; edge buffers [M]; cloud down: no impact (decision is local) [M]
+S1 tout-Cloud (fog relays to the Cloud API),7.5,"[M] RTT edge->fog->cloud->fog->edge, std 8.8 ms, p95 7.3 ms (n=30)",16128,16176,2563,0.9848,"cloud down: fog falls back to its local model, verdicts continue (6/6 answered during the crash) [M]"
