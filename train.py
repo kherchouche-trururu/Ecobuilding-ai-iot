@@ -41,7 +41,55 @@ def evaluate(name, y_true, y_pred):
         print("   ", row)
 
 def main():
-    pass
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--data", default=None, help="CSV path (synthetic or exported)")
+    ap.add_argument("--from-db", default=None, help="SQLite db path instead of CSV")
+    ap.add_argument("--test-size", type=float, default=0.25)
+    ap.add_argument("--seed", type=int, default=12)
+    args = ap.parse_args()
+
+    if args.from_db:
+        df = load_data(args.from_db, from_db=True)
+    elif args.data:
+        df = load_data(args.data, from_db=False)
+    else:
+        sys.exit("give --data <csv> or --from-db <sqlite>")
+
+    print(f"[cloud] dataset: {len(df)} rows, "
+          f"{df[LABEL].sum()} occupied / {(df[LABEL]==0).sum()} empty")
+
+    X = df[FEATURES].values
+    y = df[LABEL].values
+    Xtr, Xte, ytr, yte = train_test_split(
+        X, y, test_size=args.test_size, random_state=args.seed, stratify=y)
+
+    tree = DecisionTreeClassifier(max_depth=5, random_state=args.seed)
+    tree.fit(Xtr, ytr)
+    evaluate("Reference - DecisionTree (max_depth=5)", yte, tree.predict(Xte))
+    print("\n  tree rules:")
+    print(export_text(tree, feature_names=FEATURES))
+
+    forest = RandomForestClassifier(n_estimators=100, max_depth=8,
+                                    random_state=args.seed, n_jobs=-1)
+    forest.fit(Xtr, ytr)
+    evaluate("Advanced - RandomForest (100 trees)", yte, forest.predict(Xte))
+
+    f1_tree = f1_score(yte, tree.predict(Xte), zero_division=0)
+    f1_forest = f1_score(yte, forest.predict(Xte), zero_division=0)
+    best, best_name = (forest, "RandomForest") if f1_forest >= f1_tree else (tree, "DecisionTree")
+    OUT_FOG.parent.mkdir(parents=True, exist_ok=True)
+    joblib.dump(best, OUT_FOG)
+    print(f"\n[cloud] deployed {best_name} -> {OUT_FOG}")
+    print("[cloud] restart service.py and it will use it for predictions")
+
+    tiny = DecisionTreeClassifier(max_depth=3, random_state=args.seed)
+    tiny.fit(Xtr, ytr)
+    evaluate("Edge candidate - tiny tree (max_depth=3, for 6.3 quantisation)",
+             yte, tiny.predict(Xte))
+    Path(__file__).parent.joinpath("model_edge_rules.txt").write_text(
+        export_text(tiny, feature_names=FEATURES))
+    print("[cloud] edge rules written to cloud/model_edge_rules.txt "
+          "(transcribe these thresholds into the ESP32 sketch for S1)")
 
 if __name__ == "__main__":
     main()
