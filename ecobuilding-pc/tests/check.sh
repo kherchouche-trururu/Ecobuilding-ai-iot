@@ -60,3 +60,19 @@ cloud_back_and_drain() {
   echo "outbox did not drain within 20 s of the cloud returning"
   return 1
 }
+broker_cut_buffering() {
+  local buffered n_after
+  docker stop ecobuilding-mosquitto >/dev/null 2>&1
+  "$PY" -u tools/simulator.py --broker "$BROKER_HOST" --scenario busy --duration 16 \
+        > "$EV/edge-cut.log" 2>&1 &
+  CUT_PID=$!
+  sleep 12
+  buffered=$(grep -c '(buffered)' "$EV/edge-cut.log" 2>/dev/null || true)
+  docker start ecobuilding-mosquitto >/dev/null 2>&1
+  wait "$CUT_PID" 2>/dev/null
+  sleep 8
+  n_after=$(fogpy "print(d['readings'])" 2>/dev/null | tail -1)
+  echo "edge buffered ${buffered:-0} samples during the cut; fog readings $N_BEFORE -> ${n_after:-?}"
+  echo "fog MQTT reconnects logged during the cut: $(grep -c 'connection lost' "$EV/fog.log")"
+  [ "${buffered:-0}" -ge 1 ] && [ -n "$n_after" ] && [ "$n_after" -gt "$N_BEFORE" ]
+}
