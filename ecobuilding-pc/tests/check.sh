@@ -76,3 +76,35 @@ broker_cut_buffering() {
   echo "fog MQTT reconnects logged during the cut: $(grep -c 'connection lost' "$EV/fog.log")"
   [ "${buffered:-0}" -ge 1 ] && [ -n "$n_after" ] && [ "$n_after" -gt "$N_BEFORE" ]
 }
+
+echo "== EcoBuilding AI · validation suite =="
+echo "package: $PKG"
+echo "temp:    $T   broker: $BROKER_HOST:$BROKER_PORT"
+
+echo; echo "--- A. broker security ---"
+if [ ! -f "$HOME/.ecobuilding-ai/broker.env" ]; then
+  for f in "$HOME/ecobuilding-ai/broker/.credentials.txt" \
+           "$HOME/ecobuilding-ai/fog/.credentials.txt"; do
+    if [ -f "$f" ]; then
+      mkdir -p "$HOME/.ecobuilding-ai"
+      EDGE_PW=$(awk -F= '$1=="edge12"{print $2}' "$f")
+      FOG_PW=$(awk -F= '$1=="fog12"{print $2}' "$f")
+      umask 077
+      printf 'EDGE_PW=%s\nFOG_PW=%s\n' "$EDGE_PW" "$FOG_PW" > "$HOME/.ecobuilding-ai/broker.env"
+      chmod 600 "$HOME/.ecobuilding-ai/broker.env"
+      note "mirrored credentials from $f -> ~/.ecobuilding-ai/broker.env"
+      break
+    fi
+  done
+fi
+[ -f "$HOME/.ecobuilding-ai/broker.env" ] || { echo "FATAL: no credentials file"; exit 1; }
+EDGE_PW=$(awk -F= '$1=="EDGE_PW"{sub(/^[^=]*=/,""); sub(/\r$/,""); print}' "$HOME/.ecobuilding-ai/broker.env")
+FOG_PW=$(awk -F= '$1=="FOG_PW"{sub(/^[^=]*=/,""); sub(/\r$/,""); print}' "$HOME/.ecobuilding-ai/broker.env")
+
+no_password_in_package() {
+  [ -n "$EDGE_PW" ] && [ -n "$FOG_PW" ] || { echo "EDGE_PW / FOG_PW missing from broker.env"; return 1; }
+  local hits
+  hits=$(grep -r -F -l -f <(printf '%s\n%s\n' "$EDGE_PW" "$FOG_PW") "$PKG" 2>/dev/null || true)
+  [ -z "$hits" ] || { echo "a broker password was found in:"; echo "$hits"; return 1; }
+  echo "neither of the 2 broker passwords occurs in the $(find "$PKG" -type f | wc -l) files of the package"
+}
