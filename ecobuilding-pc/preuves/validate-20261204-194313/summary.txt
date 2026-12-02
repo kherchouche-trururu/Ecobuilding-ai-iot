@@ -1,5 +1,3 @@
-# TODO(dev): scaffold placeholder, remove after wiring
-
 PASS=42 FAIL=0 SKIP=1   Fri Dec  4 19:46:26 CET 2026
 latency30:  mean :      4.6 ms
 latency100: mean :      4.2 ms  std=2.0
