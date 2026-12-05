@@ -1,0 +1,8 @@
+# Wokwi (browser) resolves these libraries when the project is simulated.
+# In VS Code / PlatformIO the same list goes into platformio.ini lib_deps.
+#
+# MQTT (Joel Gaehwiler, 256dpi/arduino-mqtt): real QoS 1 publish. PubSubClient
+# cannot publish above QoS 0, so it is NOT used here (contract: QoS 1).
+MQTT
+DHT sensor library
+Adafruit Unified Sensor
