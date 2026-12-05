@@ -1,0 +1,10 @@
+# EcoBuilding AI - topic permissions (task 4.3, E5)
+# edge12: publishes its sensors/status, reads the fog verdicts.
+# fog12:  owns the whole team subtree (service + dashboard + tests).
+user edge12
+topic write m2i2a/equipe12/edge/#
+topic read  m2i2a/equipe12/edge/commande/modele
+topic read  m2i2a/equipe12/fog/#
+
+user fog12
+topic readwrite m2i2a/equipe12/#
