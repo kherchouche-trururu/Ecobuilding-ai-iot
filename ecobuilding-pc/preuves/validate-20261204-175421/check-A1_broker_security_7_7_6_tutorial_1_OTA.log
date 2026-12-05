@@ -1,0 +1,7 @@
+PASS  T1 anonymous refused
+PASS  T2 wrong password refused
+PASS  T3 edge12 publish capteurs
+PASS  T4 edge12 blocked on fog/resultats
+PASS  T5 fog12 receives edge message
+PASS  T6 fog12 publish resultats
+PASS  T7 edge12 reads model topic (OTA path, F.5)
