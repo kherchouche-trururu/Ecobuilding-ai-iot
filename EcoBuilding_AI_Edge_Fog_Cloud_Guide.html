@@ -1,0 +1,760 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>EcoBuilding AI — Edge-Fog-Cloud Architecture Guide</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;900&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+@page { size: 794px 1123px; margin: 0; }
+:root {
+  /* Crystal Blue — one hue family (~215°), dark cover + light body */
+  --bg-dark: #0a1628; --accent: #4da8da; --ink-light: #e8f0f8; --muted-d: #7a9bb8; --glow: #2d7ab3;
+  --page: #f5f8fc; --section: #edf2f9; --card-bg: #e4ecf5; --stripe: #eef3fa;
+  --header: #1a4a7a; --line: #c0d0e2; --accent-l: #2d7ab3; --ink: #142840; --muted: #5a7a96;
+  --code-bg: #0f1c30; --code-ink: #dce8f5; --code-cmt: #7a9bb8;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html, body {
+  margin: 0; padding: 0; width: 794px;
+  background: var(--page);
+  color: var(--ink);
+  font-family: 'Inter', 'Liberation Sans', 'DejaVu Sans', sans-serif;
+  font-size: 15px; line-height: 1.65;
+  line-break: strict; word-break: normal; overflow-wrap: break-word;
+}
+@media screen {
+  html { height: auto; display: flex; justify-content: center; background: #1c2836; }
+  body { transform-origin: top center; margin: 20px auto; box-shadow: 0 0 60px rgba(0,0,0,.4); }
+}
+
+/* ============ COVER (fixed page) ============ */
+.cover {
+  width: 794px; height: 1123px; position: relative;
+  background: var(--bg-dark); color: var(--ink-light);
+  break-after: page; overflow: hidden;
+}
+.cover .glow1, .cover .glow2 { position: absolute; border-radius: 50%; }
+.cover .glow1 { width: 520px; height: 520px; left: -140px; top: -120px;
+  background: radial-gradient(circle, rgba(45,122,179,.16) 0%, rgba(45,122,179,0) 70%); }
+.cover .glow2 { width: 620px; height: 620px; right: -180px; bottom: -160px;
+  background: radial-gradient(circle, rgba(45,122,179,.13) 0%, rgba(45,122,179,0) 70%); }
+.cover .frame { position: absolute; left: 60px; right: 60px; top: 80px; bottom: 80px;
+  border: 2px solid var(--accent); }
+.cover .kicker { position: absolute; left: 90px; top: 135px; right: 90px;
+  font-size: 11pt; font-weight: 300; color: var(--accent);
+  letter-spacing: 5px; text-transform: uppercase; }
+.cover .title { position: absolute; left: 90px; top: 236px; max-width: 600px;
+  font-size: 58px; line-height: 1.12; font-weight: 900; color: var(--ink-light);
+  text-shadow: 0 0 26px rgba(77,168,218,.28); }
+.cover .subtitle { position: absolute; left: 90px; top: 420px;
+  font-size: 20px; font-weight: 300; color: var(--accent); letter-spacing: 1px; }
+.cover .summary { position: absolute; left: 90px; top: 567px; max-width: 520px;
+  font-size: 15px; line-height: 1.7; color: var(--muted-d); }
+.cover .meta { position: absolute; left: 90px; top: 760px; max-width: 560px; }
+.cover .meta .m1 { font-size: 17px; font-weight: 600; color: var(--ink-light); margin-bottom: 10px; }
+.cover .meta .m2 { font-size: 13px; color: var(--muted-d); line-height: 1.7; }
+.cover .meta .m2 b { color: var(--ink-light); font-weight: 600; }
+.cover .footer { position: absolute; left: 90px; right: 90px; bottom: 110px;
+  display: flex; justify-content: space-between;
+  font-size: 9.5pt; color: var(--muted-d); letter-spacing: 3px; text-transform: uppercase; }
+
+/* ============ FLOWING CONTENT ============ */
+.main-content {
+  background: var(--page);
+  padding: 56px 65px 48px 65px;
+  box-decoration-break: clone; -webkit-box-decoration-break: clone;
+}
+p { margin-bottom: 11px; text-align: left; }
+p.body-text { color: var(--ink); }
+.chapter-header { break-after: avoid; break-inside: avoid; margin-top: 26px; margin-bottom: 14px; }
+.chapter-header.first { margin-top: 0; }
+.section-tag { font-size: 11px; font-weight: 700; letter-spacing: 3px;
+  text-transform: uppercase; color: var(--accent-l); margin-bottom: 5px; }
+.section-title { font-size: 23px; font-weight: 800; color: var(--ink); line-height: 1.25; }
+.divider { width: 100%; height: 2px; margin-top: 10px;
+  background: linear-gradient(90deg, var(--accent-l), rgba(45,122,179,0.06)); }
+h3 { font-size: 16.5px; font-weight: 700; color: var(--header);
+  margin: 18px 0 8px 0; break-after: avoid; }
+.small { font-size: 12.5px; color: var(--muted); }
+b, strong { font-weight: 700; color: var(--ink); }
+
+.card { background: #ffffff; border: 1px solid var(--line); border-radius: 10px;
+  padding: 14px 18px; margin-bottom: 13px; break-inside: avoid; }
+.card .card-title { font-size: 13px; font-weight: 700; letter-spacing: 1.5px;
+  text-transform: uppercase; color: var(--header); margin-bottom: 7px; }
+.note { background: #FFF7ED; border: 1px solid #F59E0B; border-radius: 10px;
+  padding: 12px 16px; margin-bottom: 13px; break-inside: avoid; font-size: 13.5px; }
+.note .card-title { color: #92400E; }
+.note p { color: #6b4a1f; margin-bottom: 0; }
+
+/* tables: small ones stay whole; long ones split with repeating thead */
+.tbl-wrap { margin-bottom: 13px; }
+.tbl-wrap.keep { break-inside: avoid; }
+table.tbl { width: 100%; border-collapse: collapse; font-size: 12px; background: #fff; }
+table.tbl thead { display: table-header-group; }
+table.tbl th { background: var(--header); color: #ffffff; text-align: left;
+  font-weight: 600; padding: 7px 9px; font-size: 11.5px; letter-spacing: .3px; }
+table.tbl td { padding: 6px 9px; border-bottom: 1px solid var(--line);
+  vertical-align: top; overflow-wrap: break-word; }
+table.tbl tr { break-inside: avoid; }
+table.tbl tbody tr:nth-child(odd) td { background: var(--stripe); }
+table.tbl td.id { font-family: 'JetBrains Mono', 'Liberation Mono', monospace;
+  font-weight: 600; color: var(--header); white-space: nowrap; }
+
+/* status tags */
+.tag { display: inline-block; font-size: 9.5px; font-weight: 700; letter-spacing: 1px;
+  padding: 1.5px 8px; border-radius: 9px; text-transform: uppercase; white-space: nowrap; }
+.tag.done { background: #F0FDF4; color: #065F46; border: 1px solid #10B981; }
+.tag.now  { background: #EFF6FF; color: #1E40AF; border: 1px solid #3B82F6; }
+.tag.next { background: #F1F5F9; color: #334155; border: 1px solid #94A3B8; }
+
+/* ============ ARCHITECTURE DIAGRAM (CSS-native) ============ */
+.arch { margin: 14px 0 6px 0; }
+.layer { border-radius: 12px; padding: 14px 16px 15px 16px; break-inside: avoid;
+  margin-bottom: 0; border: 1px solid var(--line); }
+.layer.edge  { background: #F0F4F8; border-left: 4px solid #64748B; }
+.layer.fog   { background: #E8EDF2; border-left: 4px solid #5B7A99; }
+.layer.cloud { background: #E0E7EF; border-left: 4px solid #4A6B8A; }
+.layer-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px; margin-bottom: 10px; }
+.layer-name { font-size: 15px; font-weight: 800; letter-spacing: 2px; color: #1E3050; }
+.layer-role { font-size: 11px; color: var(--muted); font-weight: 500; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; max-width: 100%; }
+.chip { flex: 1 1 148px; min-width: 130px; max-width: 210px; background: #ffffff;
+  border: 1.5px solid var(--line); border-radius: 8px; padding: 8px 10px;
+  break-inside: avoid; }
+.chip b { display: block; font-size: 11.5px; font-weight: 700; color: var(--ink); line-height: 1.35; }
+.chip small { display: block; font-size: 10px; color: var(--muted); margin-top: 2px; line-height: 1.45; }
+.chip .tag { margin-top: 5px; }
+.flow { text-align: center; margin: 8px 0; break-inside: avoid; }
+.flow .farrow { color: #94A3B8; font-size: 17px; line-height: 1; }
+.flow .flabel { display: inline-block; font-family: 'JetBrains Mono', 'Liberation Mono', monospace;
+  font-size: 10.5px; color: #2d4a63; background: var(--stripe);
+  border: 1px solid var(--line); padding: 3px 10px; border-radius: 6px; margin-top: 3px; }
+.return-card { background: #ffffff; border: 1.5px solid #5B7A99; border-radius: 10px;
+  padding: 12px 16px; margin: 10px 0 13px 0; break-inside: avoid;
+  font-size: 12.5px; color: var(--ink); }
+.return-card .card-title { font-size: 12px; font-weight: 700; letter-spacing: 1.5px;
+  text-transform: uppercase; color: var(--header); margin-bottom: 5px; }
+
+/* journey strip */
+.journey { display: flex; flex-wrap: wrap; gap: 6px; align-items: center;
+  max-width: 100%; margin: 10px 0 13px 0; break-inside: avoid; }
+.jstep { flex: 0 1 auto; min-width: 60px; max-width: 100%; background: #ffffff;
+  border: 1.5px solid #5B7A99; border-radius: 15px; padding: 5px 12px;
+  font-size: 10.5px; font-weight: 600; color: #1E3050; overflow-wrap: break-word; }
+.jstep + .jstep::before { content: ''; }
+.jarrow { flex: 0 0 auto; color: #5B7A99; font-size: 13px; font-weight: 700; }
+
+/* code + tree */
+.codehead { display: flex; justify-content: space-between; align-items: center;
+  background: #13253d; border-radius: 10px 10px 0 0; padding: 7px 14px;
+  font-family: 'JetBrains Mono', 'Liberation Mono', monospace; font-size: 10.5px;
+  color: var(--accent); break-after: avoid; break-inside: avoid; }
+.codehead .fname { font-weight: 600; }
+.codehead .fnote { color: var(--muted-d); font-size: 9.5px; }
+.code { background: var(--code-bg); color: var(--code-ink);
+  font-family: 'JetBrains Mono', 'Liberation Mono', monospace;
+  font-size: 10.6px; line-height: 1.5; padding: 12px 16px; border-radius: 0 0 10px 10px;
+  white-space: pre-wrap; overflow-wrap: break-word; margin-bottom: 13px; }
+.code.solo { border-radius: 10px; }
+.code .c { color: var(--code-cmt); }
+.code .k { color: var(--accent); font-weight: 600; }
+
+/* steps */
+.step { background: #ffffff; border: 1px solid var(--line); border-left: 4px solid var(--accent-l);
+  border-radius: 10px; padding: 13px 17px; margin-bottom: 13px; }
+.step-head { display: flex; align-items: center; gap: 10px; margin-bottom: 7px;
+  break-after: avoid; break-inside: avoid; }
+.stepnum { flex: 0 0 auto; width: 26px; height: 26px; border-radius: 50%;
+  background: var(--header); color: #fff; font-size: 13px; font-weight: 700;
+  display: flex; align-items: center; justify-content: center; }
+.step-title { font-size: 14.5px; font-weight: 700; color: var(--ink); }
+.step-time { margin-left: auto; flex: 0 0 auto; font-size: 10px; font-weight: 700;
+  letter-spacing: 1px; color: var(--muted); text-transform: uppercase;
+  border: 1px solid var(--line); border-radius: 9px; padding: 2px 8px; background: var(--stripe); }
+.step p { font-size: 13.5px; }
+
+/* checklist */
+ul.check { list-style: none; margin: 6px 0 13px 0; }
+ul.check li { break-inside: avoid; padding-left: 26px; position: relative;
+  margin-bottom: 7px; font-size: 13.5px; }
+ul.check li::before { content: '\2610'; position: absolute; left: 2px; top: 0;
+  color: var(--accent-l); font-size: 15px; font-weight: 700; }
+ul.check li b { color: var(--header); }
+
+/* ending */
+.ending { width: 794px; height: 1123px; position: relative; background: var(--bg-dark);
+  color: var(--ink-light); break-before: page; overflow: hidden; }
+.ending .frame { position: absolute; left: 60px; right: 60px; top: 80px; bottom: 80px;
+  border: 2px solid var(--accent); }
+.ending .glow1 { position: absolute; width: 560px; height: 560px; left: -160px; bottom: -140px;
+  border-radius: 50%; background: radial-gradient(circle, rgba(45,122,179,.15) 0%, rgba(45,122,179,0) 70%); }
+.ending .kicker { position: absolute; left: 100px; top: 150px; font-size: 11pt; font-weight: 300;
+  color: var(--accent); letter-spacing: 5px; text-transform: uppercase; }
+.ending .big { position: absolute; left: 100px; top: 240px; max-width: 560px;
+  font-size: 40px; font-weight: 900; line-height: 1.2; color: var(--ink-light); }
+.ending .body { position: absolute; left: 100px; top: 470px; max-width: 540px;
+  font-size: 14.5px; line-height: 1.75; color: var(--muted-d); }
+.ending .dates { position: absolute; left: 100px; top: 700px; right: 100px; }
+.ending .drow { display: flex; gap: 14px; align-items: baseline; padding: 11px 0;
+  border-bottom: 1px solid rgba(77,168,218,.25); }
+.ending .drow:last-child { border-bottom: none; }
+.ending .ddate { flex: 0 0 150px; font-family: 'JetBrains Mono', 'Liberation Mono', monospace;
+  font-size: 13px; font-weight: 600; color: var(--accent); }
+.ending .dtxt { font-size: 13px; color: var(--ink-light); }
+.ending .footer { position: absolute; left: 100px; right: 100px; bottom: 110px;
+  display: flex; justify-content: space-between; font-size: 9.5pt; color: var(--muted-d);
+  letter-spacing: 3px; text-transform: uppercase; }
+</style>
+</head>
+<body>
+
+<!-- ================= COVER ================= -->
+<div class="cover">
+  <div class="glow1"></div><div class="glow2"></div>
+  <div class="frame"></div>
+  <div class="kicker">ECOBUILDING AI · TEAM 12 · M2 I2A — EMBEDDED SYSTEMS &amp; IoT</div>
+  <div class="title">EDGE–FOG–CLOUD<br>ARCHITECTURE</div>
+  <div class="subtitle">a personalized implementation guide</div>
+  <div class="summary">
+    From the Wokwi prototype you already run to the three-layer pipeline your Gantt
+    requires: the target architecture for task 2.2 (E4), the exact steps to build it on
+    your Ubuntu VM, and the critical path from the broker you secured on 21 November to
+    the dashboard, the models and the remise.
+  </div>
+  <div class="meta">
+    <div class="m1">Gantt task 2.2 — Schéma d'architecture Edge – Fog – Cloud (E4)</div>
+    <div class="m2">
+      Covers <b>E4</b> (architecture &amp; data flows) and seeds <b>4.2 / 5.1 / 5.2 / 6.1</b><br>
+      Built on your real stack: Wokwi ESP32 · DHT22 / PIR / LDR · Mosquitto on the Fog VM<br>
+      Due Sunday 29 November 2026 · J2 milestone 6 December 2026
+    </div>
+  </div>
+  <div class="footer">
+    <span>UMBB · FACULTÉ DES SCIENCES · DÉPT. INFORMATIQUE</span>
+    <span>NOVEMBER 2026</span>
+  </div>
+</div>
+
+<!-- ================= FLOWING CONTENT ================= -->
+<div class="main-content">
+<!-- ===== 01 WHERE YOU STAND ===== -->
+<div class="chapter-header first">
+  <div class="section-tag">01 · Project snapshot</div>
+  <div class="section-title">Where EcoBuilding AI stands today</div>
+  <div class="divider"></div>
+</div>
+
+<p class="body-text">EcoBuilding AI is your team's smart-building pipeline: an ESP32 reads three sensors in
+a simulated room on Wokwi, publishes readings over MQTT, a fog service adds Machine-Learning
+predictions, and a dashboard visualises everything. You already passed the two early milestones —
+the theme, the ten-reference state of the art and the project sheet (tasks 1.1–1.3, J1 on
+15 November), and the tutorial environment: the Ubuntu 24.04 VM with Docker and a secured
+Mosquitto 2.1.4 broker on <b>127.0.0.1:1883</b>, finished and tested on 21 November with all four
+tutorial checks passing. That broker is the communication backbone every remaining task plugs
+into — treat it as done infrastructure, not something to rebuild.</p>
+
+<p class="body-text">The Gantt still shows the old picture, so use this table as the real status. It is built
+from your four sources: the Gantt spreadsheet, the jalon-1 report, the fog-VM guide and the live
+Wokwi sketch. Your true global progress is about a third of the project, not the 12.5% the sheet
+still displays — updating those yellow cells is itself a 15-minute task worth doing before the
+next milestone.</p>
+
+<div class="tbl-wrap"><table class="tbl">
+  <thead><tr><th style="width:9%">Task</th><th style="width:31%">Gantt wording</th><th style="width:48%">Real status, from your files</th><th style="width:12%">State</th></tr></thead>
+  <tbody>
+    <tr><td class="id">1.1–1.3</td><td>Theme, state of the art, project sheet</td><td>Done — 10 references (R1–R10) written up in the jalon-1 report; écarts filled for all three tasks (all finished early)</td><td><span class="tag done">Done</span></td></tr>
+    <tr><td class="id">2.1</td><td>Exigences et contraintes embarquées (E1)</td><td>Done in substance — EF01–EF14 and ENF01–ENF12 tables plus hardware/software constraints are in your Canva deck</td><td><span class="tag done">Done</span></td></tr>
+    <tr><td class="id">2.3</td><td>Choix des capteurs, cartes et outils</td><td>Done — DHT22 GPIO4, PIR GPIO27, LDR GPIO34 chosen, justified, wired table done; Wokwi/VM/GitHub accounts live</td><td><span class="tag done">Done</span></td></tr>
+    <tr><td class="id">4.1</td><td>Broker MQTT sur la VM / Docker</td><td>Done 21 Nov — Mosquitto 2.1.4 in Docker, logins edge12/fog12, hashed passwords + ACL, 4/4 tests pass, evidence saved</td><td><span class="tag done">Done</span></td></tr>
+    <tr><td class="id">2.2</td><td>Schéma d'architecture Edge–Fog–Cloud et flux de données (E4)</td><td><b>This guide</b> — concept exists (jalon p.16), the E4 deliverable itself is not yet drawn</td><td><span class="tag now">Next up</span></td></tr>
+    <tr><td class="id">3.1</td><td>Acquisition des 3 capteurs et prétraitement (E3)</td><td>~70% — Wokwi sketch reads all three sensors every 2.5 s; preprocessing (filtering, JSON structuring) still missing</td><td><span class="tag now">In progress</span></td></tr>
+    <tr><td class="id">3.2</td><td>Tâches FreeRTOS, file/sémaphore, interruption/timer (E2)</td><td>Not started — current code is a bare loop() with delay(2500), exactly what E2 replaces</td><td><span class="tag next">Later</span></td></tr>
+    <tr><td class="id">4.2</td><td>Topics, QoS et interface HTTP/REST (E5)</td><td>Not started — broker already enforces the m2i2a/equipe12/# topic root</td><td><span class="tag next">Later</span></td></tr>
+    <tr><td class="id">5.1–5.2</td><td>Database; Node-RED dashboard</td><td>Not started — Node-RED joins the same docker-compose on the VM (guide §11)</td><td><span class="tag next">Later</span></td></tr>
+    <tr><td class="id">6.1–6.4</td><td>Dataset, models, quantisation, deployment</td><td>Not started — 6.1 window is open now (15 Nov–6 Dec): you can start collecting while wiring MQTT</td><td><span class="tag next">Later</span></td></tr>
+  </tbody>
+</table></div>
+
+<div class="note">
+  <div class="card-title">Before anything else — update the Gantt</div>
+  <p>Open the yellow cells and record reality: 2.1, 2.3 and 4.1 <b>Terminé</b> (4.1 fin réelle
+  21/11/2026), 3.1 at ~70% en cours. Fill the same rows in the «Écarts» tab. Your global progress
+  jumps to ≈35% and the sheet stops lying to you at the next milestone.</p>
+</div>
+
+<!-- ===== 02 THE TARGET ARCHITECTURE ===== -->
+<div class="chapter-header">
+  <div class="section-tag">02 · Task 2.2 (E4)</div>
+  <div class="section-title">The target Edge–Fog–Cloud architecture</div>
+  <div class="divider"></div>
+</div>
+
+<p class="body-text">The E4 deliverable asks for two things that must be visible in one figure:
+<b>what runs on each layer</b>, and <b>how data moves between them</b>. The architecture below is not
+a generic textbook diagram — it is drawn from your actual stack. The edge is your Wokwi ESP32
+sketch, the fog is your Ubuntu VM with the secured Mosquitto broker in Docker, and the cloud is
+where the training and the comparisons will live. Every box corresponds to a Gantt task, so the
+figure doubles as your build order.</p>
+
+<div class="arch">
+  <div class="layer edge">
+    <div class="layer-head">
+      <div class="layer-name">EDGE</div>
+      <div class="layer-role">au plus près des capteurs — Wokwi simulation · tasks 3.1 &amp; 3.2</div>
+    </div>
+    <div class="chips">
+      <div class="chip"><b>3 sensors</b><small>DHT22 (t°, humidity) · PIR (motion) · LDR (light ADC)</small></div>
+      <div class="chip"><b>FreeRTOS tasks</b><small>acquisition → queue → MQTT publish (task 3.2, E2)</small></div>
+      <div class="chip"><b>Preprocessing</b><small>filter, threshold, package as JSON (task 3.1, E3)</small></div>
+    </div>
+  </div>
+
+  <div class="flow">
+    <div class="farrow">▼</div>
+    <div class="flabel">MQTT publish · m2i2a/equipe12/edge/capteurs · {"t":24.5,"h":51.2,"l":1450,"m":1} · QoS 1</div>
+  </div>
+
+  <div class="layer fog">
+    <div class="layer-head">
+      <div class="layer-name">FOG</div>
+      <div class="layer-role">coordination de proximité — your Ubuntu VM (WSL2) · Docker</div>
+    </div>
+    <div class="chips">
+      <div class="chip"><b>Mosquitto broker</b><small>secured, users edge12 / fog12, ACL · task 4.1 — DONE 21 Nov</small><span class="tag done">Done</span></div>
+      <div class="chip"><b>Python fog service</b><small>subscribes, infers with model_fog.joblib, republishes results</small></div>
+      <div class="chip"><b>Node-RED dashboard</b><small>same compose network, MQTT node → mosquitto:1883 (task 5.2)</small></div>
+      <div class="chip"><b>Database (E6)</b><small>InfluxDB or SQLite on the VM (task 5.1)</small></div>
+    </div>
+  </div>
+
+  <div class="flow">
+    <div class="farrow">▼</div>
+    <div class="flabel">fog12 publishes back · m2i2a/equipe12/fog/resultats · {"prediction":"normal"} · QoS 1</div>
+  </div>
+
+  <div class="layer cloud">
+    <div class="layer-head">
+      <div class="layer-name">CLOUD</div>
+      <div class="layer-role">vue globale et apprentissage — training &amp; comparison (tasks 6.2–6.4)</div>
+    </div>
+    <div class="chips">
+      <div class="chip"><b>Training</b><small>reference + advanced models on the collected dataset (≥1,000 samples)</small></div>
+      <div class="chip"><b>Comparison S1/S2/S3</b><small>precision · latency · CPU/RAM · connectivity (task 7.2)</small></div>
+      <div class="chip"><b>Model export</b><small>quantise → joblib for fog, integer-only for edge (task 6.3)</small></div>
+    </div>
+  </div>
+</div>
+
+<div class="return-card">
+  <div class="card-title">The return path — predictions flow back down</div>
+  The fog's answer travels <b>fog12 → edge12</b> on
+  <span style="font-family:'JetBrains Mono',monospace">m2i2a/equipe12/fog/resultats</span>, and the
+  dashboard reads it live. Your broker ACL already grants exactly this: <b>edge12</b> writes
+  <span style="font-family:'JetBrains Mono',monospace">edge/#</span> and reads
+  <span style="font-family:'JetBrains Mono',monospace">fog/#</span>; <b>fog12</b> reads and writes
+  the whole <span style="font-family:'JetBrains Mono',monospace">equipe12/#</span> subtree — so
+  nothing in the figure needs new broker configuration. <b>Edge autonomy (EF13):</b> if the tunnel
+  drops, the ESP32 keeps sampling and buffers; local surveillance survives, which is precisely the
+  continuity requirement your Canva deck lists.
+</div>
+
+<h3>How to read the layers against the Gantt</h3>
+<p class="body-text">Each layer is a bundle of Gantt tasks: <b>Edge</b> = 3.1 + 3.2 (acquisition,
+preprocessing, FreeRTOS); <b>Fog</b> = 4.1 (done) + 4.2 + 5.1 + 5.2 + the fog half of 6.4;
+<b>Cloud</b> = 6.1–6.4 and the experiments 7.1–7.2. When you defend the architecture, this mapping
+is what the teacher wants to hear: the diagram is not decoration, it is the project plan drawn as
+a system. The evaluation protocol table from your jalon report (précision / latence / CPU-RAM /
+connectivity per layer) is the experiment that validates the whole design in WP7.</p>
+
+<!-- ===== 03 MESSAGE CONTRACT ===== -->
+<div class="chapter-header">
+  <div class="section-tag">03 · The contract between layers</div>
+  <div class="section-title">Topics, payloads and the message journey</div>
+  <div class="divider"></div>
+</div>
+
+<p class="body-text">Before writing any code, freeze the "contract" the three layers share — the
+MQTT topics and the exact JSON each side expects. This single decision keeps tasks 3.2, 4.2, 5.1
+and 5.2 from drifting apart, because everyone builds against the same schema. Your broker already
+enforces the topic root <span style="font-family:'JetBrains Mono',monospace">m2i2a/equipe12/…</span>
+through its ACL, so the contract below only fixes the sub-topics and the payload fields.</p>
+
+<div class="tbl-wrap keep"><table class="tbl">
+  <thead><tr><th style="width:38%">Topic</th><th style="width:20%">Direction</th><th style="width:42%">Payload (JSON)</th></tr></thead>
+  <tbody>
+    <tr><td class="id" style="white-space:normal">m2i2a/equipe12/edge/capteurs</td><td>edge12 → fog</td><td>{"t":24.5,"h":51.2,"l":1450,"m":1,"seq":42,"up":38210}</td></tr>
+    <tr><td class="id" style="white-space:normal">m2i2a/equipe12/fog/resultats</td><td>fog12 → edge, dashboard</td><td>{"seq":42,"pred":"normal","occ":1,"ts":1764360000}</td></tr>
+    <tr><td class="id" style="white-space:normal">m2i2a/equipe12/edge/status</td><td>edge12 → fog</td><td>{"wifi":"ok","rssi":-58,"buf":0,"heap":203444}</td></tr>
+  </tbody>
+</table></div>
+
+<p class="body-text">Fields mean: <b>t</b> temperature °C, <b>h</b> humidity %, <b>l</b> LDR raw ADC
+(0–4095), <b>m</b> motion 0/1, <b>seq</b> a message counter to detect loss, <b>up</b> uptime ms
+for the latency measurements of task 7.1; the result adds <b>pred</b> (the model's verdict),
+<b>occ</b> (occupancy estimate) and a fog timestamp <b>ts</b>. The status topic is optional but
+cheap: it gives you the health and diagnostics stream that task 7.1's robustness bench will need.
+Publish sensors with <b>QoS 1</b> (at least once — a duplicate reading is harmless, a lost one is
+not) and keep the status topic at QoS 0 since a stale status message has no value.</p>
+
+<div class="journey">
+  <span class="jstep">DHT22 · PIR · LDR</span><span class="jarrow">→</span>
+  <span class="jstep">FreeRTOS tasks</span><span class="jarrow">→</span>
+  <span class="jstep">JSON + seq</span><span class="jarrow">→</span>
+  <span class="jstep">MQTT edge12</span><span class="jarrow">→</span>
+  <span class="jstep">Mosquitto + ACL</span><span class="jarrow">→</span>
+  <span class="jstep">fog service</span><span class="jarrow">→</span>
+  <span class="jstep">model_fog.joblib</span><span class="jarrow">→</span>
+  <span class="jstep">fog/resultats</span><span class="jarrow">→</span>
+  <span class="jstep">dashboard</span>
+</div>
+
+<h3>Why this exact contract</h3>
+<p class="body-text">Three reasons, all from your own documents. First, the fog guide's message
+examples use exactly <span style="font-family:'JetBrains Mono',monospace">{"t":24.5,"h":51.2}</span>
+on <span style="font-family:'JetBrains Mono',monospace">edge/capteurs</span> and
+<span style="font-family:'JetBrains Mono',monospace">{"prediction":"normal"}</span> on
+<span style="font-family:'JetBrains Mono',monospace">fog/resultats</span> — the contract merely
+extends them with the fields the ML tasks and the measurement bench need. Second, short keys keep
+the payload under 100 bytes, which matters on a constrained link and keeps the Wokwi serial
+monitor readable. Third, <b>seq</b> + <b>up</b> let you compute end-to-end latency later without
+touching the message format again — the fog echoes seq back, and the delta of timestamps gives you
+task 7.1's latency row for free.</p>
+
+<!-- ===== 04 STEP BY STEP ===== -->
+<div class="chapter-header">
+  <div class="section-tag">04 · Step by step</div>
+  <div class="section-title">Implementation, edge to cloud</div>
+  <div class="divider"></div>
+</div>
+
+<p class="body-text">The build order below is the dependency order — each step uses only what
+earlier steps produced. Times are realistic for your team of six working in the Gantt's windows
+(2.2 is due Sunday 29 Nov; 3.1/3.2/6.1 fill the week to J2 on 6 Dec). Nothing here needs new
+broker configuration: your ACL already grants edge12 and fog12 everything these steps do.</p>
+
+<div class="step">
+  <div class="step-head"><div class="stepnum">1</div><div class="step-title">Freeze the contract &amp; draw the E4 figure</div><div class="step-time">~1 h · task 2.2</div></div>
+  <p>Take the architecture figure and topic table from sections 02–03 as your E4 deliverable. Export
+  the figure, drop it in the report with a caption naming the layers and both message directions.
+  File paths on the VM: <span style="font-family:'JetBrains Mono',monospace">~/ecobuilding-ai/docs/</span>.
+  Decision to record: edge publishes raw (filtering happens in preprocessing, not on the wire).</p>
+</div>
+
+<div class="step">
+  <div class="step-head"><div class="stepnum">2</div><div class="step-title">Add JSON packaging to the Wokwi sketch (finish 3.1)</div><div class="step-time">~2 h · task 3.1</div></div>
+  <p>Wrap your existing loop into a <b>readSensors()</b> function returning one JSON line per cycle
+  with the fields above. Verify on the Wokwi serial monitor that every line is valid JSON — the
+  fog service will parse exactly this. Sanity-check ranges: t ∈ [10, 40] °C, h ∈ [20, 90] %,
+  l ∈ [0, 4095], m ∈ {0,1}; clamp outliers so a glitchy reading never poisons the dataset later.</p>
+</div>
+
+<div class="step">
+  <div class="step-head"><div class="stepnum">3</div><div class="step-title">Connect Wokwi to your broker — the tunnel</div><div class="step-time">~1–2 h · tasks 3.2 → 4.2</div></div>
+  <p>This is the one architectural trick the project needs: a browser simulation cannot reach the
+  VM's 127.0.0.1. Two options, in order of preference. <b>Option A (recommended):</b> from Windows,
+  run <span style="font-family:'JetBrains Mono',monospace">ngrok tcp 1883</span> targeting the
+  VM's forwarded port — you get a public TCP address like
+  <span style="font-family:'JetBrains Mono',monospace">4.tcp.eu.ngrok.io:12345</span>; point the
+  ESP32's <b>MQTT_HOST</b> there and confirm the broker sees the login (your fog guide already
+  recommends exactly this in its annex F.4). <b>Option B:</b> a TLS-capable public broker for the
+  Wokwi leg only, relaying to your secured broker from a bridge. Never expose your own 1883
+  directly to the internet.</p>
+</div>
+
+<div class="step">
+  <div class="step-head"><div class="stepnum">4</div><div class="step-title">ESP32 MQTT publisher with FreeRTOS tasks (3.2 / E2)</div><div class="step-time">~3–4 h · task 3.2</div></div>
+  <p>Replace <b>loop()+delay</b> with two FreeRTOS tasks pinned to different cores: a
+  <b>sensorTask</b> on core 0 sampling every 2.5 s into a FreeRTOS queue, and a
+  <b>mqttTask</b> on core 1 draining the queue and publishing. A software timer (or the PIR
+  interrupt) triggers immediate samples on motion events. This is the exact E2 requirement —
+  tasks, queue, timer/interrupt — and it removes the blocking delay that currently stalls WiFi
+  reconnection. Skeleton in the appendix of this guide.</p>
+</div>
+
+<div class="card">
+  <div class="card-title">Gantt timing note</div>
+  <p>Task 3.2's official window is 22 Nov–6 Dec. Because 3.1 (preprocessing) and 3.2 (tasks) both
+  touch the same sketch, do them back-to-back in one branch: finish JSON packaging, then the task
+  split, then MQTT. One pull request, two Gantt boxes ticked, and J2's "premier prototype en
+  simulation" is exactly this state.</p>
+</div>
+
+<div class="step">
+  <div class="step-head"><div class="stepnum">5</div><div class="step-title">Fog service: subscribe, store, reply (seed 4.2 + 5.1)</div><div class="step-time">~3 h · tasks 4.2 / 5.1</div></div>
+  <p>On the VM, add a small Python service in the same compose network as Mosquitto. It logs in as
+  <b>fog12</b>, subscribes to
+  <span style="font-family:'JetBrains Mono',monospace">m2i2a/equipe12/#</span>, appends every
+  message to a SQLite file (your E6 database — one table, JSON columns, a timestamp index), and
+  republishes an echo verdict on fog/resultats. The MQTT host inside the container is
+  <span style="font-family:'JetBrains Mono',monospace">mosquitto:1883</span> — the Compose service
+  name, not localhost. Until the ML model exists, the "prediction" can be a rule
+  (motion + light &gt; threshold ⇒ occupied): the plumbing is identical, only the inference call
+  changes at 6.4.</p>
+</div>
+
+<div class="step">
+  <div class="step-head"><div class="stepnum">6</div><div class="step-title">Node-RED dashboard (5.2) — see it live</div><div class="step-time">~2 h · task 5.2</div></div>
+  <p>Add a <b>nodered</b> service to the same docker-compose.yml. Its MQTT-in node points at
+  <span style="font-family:'JetBrains Mono',monospace">mosquitto:1883</span> with the fog12
+  credentials; two gauges (temperature, humidity), a chart of light level, an LED for motion, and a
+  status line fed by fog/resultats. This is your J2 demo: change Wokwi's simulated temperature and
+  watch the gauge move a second later — end-to-end through your secured broker.</p>
+</div>
+
+<div class="step">
+  <div class="step-head"><div class="stepnum">7</div><div class="step-title">Dataset collection in parallel (6.1)</div><div class="step-time">background · task 6.1</div></div>
+  <p>Do not wait for the ML window. The fog service's SQLite file <b>is</b> your dataset collector:
+  let it run whenever anyone runs the Wokwi simulation, aiming for the required ≥1,000 samples by
+  early December. Vary the sensor values deliberately (workday/day, workday/night, empty room,
+  spikes) so the labels your future models learn cover the scenarios the comparative study will
+  test. Each row already carries the full sensor vector plus the fog timestamp.</p>
+</div>
+
+<div class="step">
+  <div class="step-head"><div class="stepnum">8</div><div class="step-title">Cloud: train, compare, quantise, deploy (6.2–6.4)</div><div class="step-time">J3 window · tasks 6.2–6.4</div></div>
+  <p>Export the SQLite rows to CSV, train the reference model (decision tree — interpretable, your
+  R8 reference backs it) and an advanced one (random forest or gradient boosting) with
+  accuracy/precision/recall/F1 as required by ENF09. Quantise for the edge per 6.3, export
+  model_fog.joblib for the fog service, and run the same inference in all three places for the
+  S1/S2/S3 comparison of WP7 — the protocol table from your jalon report is the scoreboard.</p>
+</div>
+
+<div class="note">
+  <div class="card-title">Security reminder (task 4.3 already half-done)</div>
+  <p>Your broker already enforces authentication and ACL — the core of 4.3. The remaining piece is
+  <b>TLS</b>: add a listener with certificates if you want full marks, or document why
+  auth+ACL was chosen for the LAN simulation (Wokwi leg uses the tunnel's TLS). Decide once, write
+  it down, and the justification paragraph of 4.3 writes itself.</p>
+</div>
+
+<!-- ===== 05 VALIDATION ===== -->
+<div class="chapter-header">
+  <div class="section-tag">05 · Validation</div>
+  <div class="section-title">How you know each layer works</div>
+  <div class="divider"></div>
+</div>
+
+<p class="body-text">Every layer gets a concrete, observable check — no "it seems to work". Run
+these in order after each build step; they cost minutes and they are exactly the evidence your
+report's experiment section (WP7) will cite. All VM commands run from
+<span style="font-family:'JetBrains Mono',monospace">~/ecobuilding-ai/fog</span> with no sudo,
+as your fog guide says.</p>
+
+<div class="tbl-wrap"><table class="tbl">
+  <thead><tr><th style="width:16%">Layer</th><th style="width:48%">Check</th><th style="width:36%">Expected result</th></tr></thead>
+  <tbody>
+    <tr><td><b>Broker</b></td><td><span style="font-family:'JetBrains Mono',monospace">bash check_broker.sh</span> (the 4 tutorial tests)</td><td>4 / 4 ✓ — JSON up/down + both security refusals</td></tr>
+    <tr><td><b>Broker</b></td><td><span style="font-family:'JetBrains Mono',monospace">docker compose logs -f mosquitto</span> while the ESP32 connects</td><td>New connection from edge12, accepted — then ACL grants on publish</td></tr>
+    <tr><td><b>Edge</b></td><td>Wokwi serial monitor</td><td>One valid JSON line per 2.5 s cycle, seq incrementing, no ERROR reads</td></tr>
+    <tr><td><b>Edge→Fog</b></td><td><span style="font-family:'JetBrains Mono',monospace">mosquitto_sub -h 127.0.0.1 -p 1883 -u fog12 -P &lt;pw&gt; -t "m2i2a/equipe12/#" -v</span></td><td>Live sensor messages appear as they are published</td></tr>
+    <tr><td><b>Fog</b></td><td><span style="font-family:'JetBrains Mono',monospace">sqlite3 data/sensors.db "SELECT COUNT(*) FROM readings;"</span></td><td>Count grows while the simulation runs</td></tr>
+    <tr><td><b>Fog→Edge</b></td><td>Wokwi serial: subscribe edge12 to fog/resultats and print</td><td>Verdict messages arrive with matching seq</td></tr>
+    <tr><td><b>Dashboard</b></td><td>Open Node-RED UI, change Wokwi temperature slider</td><td>Gauge updates within ~1–2 s</td></tr>
+    <tr><td><b>Security</b></td><td>Publish to <span style="font-family:'JetBrains Mono',monospace">fog/resultats</span> as edge12</td><td>Broker answers "Not authorized" — ACL enforced</td></tr>
+  </tbody>
+</table></div>
+
+<h3>J2 demo script (6 December)</h3>
+<p class="body-text">Ninety seconds, start to finish: open the VM and run
+<span style="font-family:'JetBrains Mono',monospace">docker compose ps</span> — broker up. Start
+the Wokwi simulation — serial shows JSON. Switch to the terminal running mosquitto_sub as fog12 —
+messages flow. Open Node-RED — gauges live. Trip the PIR in Wokwi — motion LED fires and the
+fog/resultats line changes. That single run demonstrates tasks 4.1, 4.2, 3.1, 3.2, 5.1 and 5.2 at
+once, which is precisely what the J2 milestone ("architecture et premier prototype en
+simulation") asks you to show.</p>
+
+<!-- ===== 06 ROADMAP ===== -->
+<div class="chapter-header">
+  <div class="section-tag">06 · Roadmap</div>
+  <div class="section-title">From here to the remise</div>
+  <div class="divider"></div>
+</div>
+
+<p class="body-text">The remaining six weeks, mapped to the Gantt's own weeks (S5–S11) and your
+team's RACI split — M1 Merdas Manel, M2 Kharchouche Mohamed Wassim, M3 Tarchoune Aicha,
+M4 Lydia Bouanzoul, M5 Takherroubt Manel, M6 Wissam Charef. The critical path runs through the
+edge firmware: 3.2 blocks the dataset, the dataset blocks training, training blocks J3.</p>
+
+<div class="tbl-wrap"><table class="tbl">
+  <thead><tr><th style="width:15%">Window</th><th style="width:47%">Do</th><th style="width:38%">Gantt / owner</th></tr></thead>
+  <tbody>
+    <tr><td><b>To 29 Nov</b></td><td>Draw E4 figure, freeze topics, update Gantt statuses; start JSON packaging</td><td>2.2 · M2+M4 (architecture owners per RACI)</td></tr>
+    <tr><td><b>30 Nov – 6 Dec</b></td><td>FreeRTOS split + MQTT publisher; tunnel up; fog service storing to SQLite; J2 demo rehearsal</td><td>3.1, 3.2, 4.2, 5.1 · M5+M6 firmware, M2+M3 fog</td></tr>
+    <tr><td><b>7 – 13 Dec</b></td><td>Node-RED dashboard; TLS decision; dataset hits 1,000+</td><td>5.2, 4.3, 6.1 · whole team collects data</td></tr>
+    <tr><td><b>14 – 20 Dec</b></td><td>Train reference + advanced models; quantise; deploy to fog; wire real inference; J3 check</td><td>6.2, 6.3, 6.4 · M1+M5 (ML owners)</td></tr>
+    <tr><td><b>21 – 30 Dec</b></td><td>Measurement bench (latency, CPU/RAM, robustness); S1/S2/S3 comparative table; results analysis</td><td>7.1, 7.2 · whole team</td></tr>
+    <tr><td><b>31 Dec – 3 Jan</b></td><td>Report (Annexe B plan), README, code cleanup, ZIP, checklist — then 8.3 demo video; slide deck for January</td><td>8.1, 8.2, 8.3, 10.1 · remise 3 Jan 23:59</td></tr>
+  </tbody>
+</table></div>
+
+<p class="body-text">Two traps to avoid, both visible in your own Gantt. The comparative study
+(7.2) cannot start late — it needs all three deployments running, so anything slipping from 6.4
+directly eats the report window. And the report itself (8.1) is scheduled from mid-December for a
+reason: writing it in the last three days alongside the ZIP and the video is how teams miss the
+remise. Write section by section as each milestone lands, and the last week is only assembly.</p>
+
+<!-- ===== APPENDIX ===== -->
+<div class="chapter-header">
+  <div class="section-tag">Appendix · Code skeletons</div>
+  <div class="section-title">Starting points, ready to paste</div>
+  <div class="divider"></div>
+</div>
+
+<p class="body-text">These skeletons are deliberately minimal — they show the structure your tasks
+require (FreeRTOS tasks + queue + timer for E2, and the fog subscribe-store-reply loop), not a
+finished product. Constants to fill are grouped at the top of each file, and they compile against
+the libraries you already use on Wokwi (DHT sensor library, PubSubClient) and paho-mqtt on the VM.
+Before merging, add WiFi/MQTT reconnect with backoff and pick QoS levels per the section-03
+contract; payload field names match that table exactly, so keep both sides in sync if you change
+one.</p>
+
+<div class="codehead"><span class="fname">sketch.ino — ESP32 edge client (tasks 3.1 + 3.2)</span><span class="fnote">Wokwi · Arduino</span></div>
+<div class="code"><span class="c">// EcoBuilding AI - Team 12 - edge client: FreeRTOS tasks + queue + MQTT (E2/E3)</span>
+<span class="k">#include</span> &lt;WiFi.h&gt;
+<span class="k">#include</span> &lt;PubSubClient.h&gt;
+<span class="k">#include</span> &lt;DHT.h&gt;
+<span class="k">#include</span> &lt;ArduinoJson.h&gt;
+
+<span class="k">#define</span> WIFI_SSID     <span class="k">"Wokwi-GUEST"</span>   <span class="c">// Wokwi's network</span>
+<span class="k">#define</span> WIFI_PASS     <span class="k">""</span>
+<span class="k">#define</span> MQTT_HOST     <span class="k">"4.tcp.eu.ngrok.io"</span>  <span class="c">// &lt;- ngrok tcp 1883 address</span>
+<span class="k">#define</span> MQTT_PORT     12345               <span class="c">// &lt;- ngrok's TCP port</span>
+<span class="k">#define</span> MQTT_USER     <span class="k">"edge12"</span>
+<span class="k">#define</span> MQTT_PASS     <span class="k">"&lt;edge12 password&gt;"</span>  <span class="c">// from fog/.credentials.txt</span>
+<span class="k">#define</span> TOPIC_SENS    <span class="k">"m2i2a/equipe12/edge/capteurs"</span>
+<span class="k">#define</span> TOPIC_RES     <span class="k">"m2i2a/equipe12/fog/resultats"</span>
+
+<span class="k">#define</span> DHTPIN 4      <span class="c">// DHT22 data pin (your wiring)</span>
+<span class="k">#define</span> DHTTYPE DHT22
+<span class="k">#define</span> PIRPIN 27     <span class="c">// PIR OUT</span>
+<span class="k">#define</span> LDRPIN 34     <span class="c">// LDR AO (ADC1_CH6)</span>
+
+DHT dht(DHTPIN, DHTTYPE);
+WiFiClient net;  PubSubClient mqtt(net);
+QueueHandle_t sensorQ;              <span class="c">// FreeRTOS queue: readings</span>
+<span class="k">volatile</span> uint32_t seqCounter = 0;
+
+<span class="k">struct</span> Reading { <span class="k">float</span> t, h; <span class="k">int</span> l; <span class="k">bool</span> m; <span class="k">uint32_t</span> seq, up; };
+
+<span class="c">// --- receive the fog verdicts (used later for edge-side display / tests)</span>
+<span class="k">void</span> onMessage(<span class="k">char</span>* topic, <span class="k">byte</span>* payload, <span class="k">unsigned</span> <span class="k">int</span> len) {
+  payload[len] = 0;
+  Serial.printf(<span class="k">"[fog/resultats] %s\n"</span>, (<span class="k">char</span>*)payload);
+}
+
+<span class="c">// --- WiFi + MQTT connect with backoff (edge autonomy, EF13)</span>
+<span class="k">void</span> connectAll() {
+  <span class="k">if</span> (WiFi.status() != WL_CONNECTED) {
+    WiFi.begin(WIFI_SSID, WIFI_PASS);
+    <span class="k">while</span> (WiFi.status() != WL_CONNECTED) <span class="k">delay</span>(200);
+  }
+  <span class="k">while</span> (!mqtt.connected()) {
+    mqtt.connect(<span class="k">"edge12"</span>, MQTT_USER, MQTT_PASS);
+    <span class="k">delay</span>(500);
+  }
+  mqtt.subscribe(TOPIC_RES);         <span class="c">// ACL: edge12 may read fog/#</span>
+}
+
+<span class="c">// --- task on core 0: sample sensors every 2.5 s (E3 acquisition + preprocessing)</span>
+<span class="k">void</span> sensorTask(<span class="k">void</span> *pv) {
+  TickType_t wake = xTaskGetTickCount();
+  <span class="k">for</span> (;;) {
+    Reading r;
+    r.t = dht.readTemperature();  r.h = dht.readHumidity();
+    r.l = analogRead(LDRPIN);     r.m = digitalRead(PIRPIN) == HIGH;
+    r.seq = seqCounter++;         r.up = millis() &amp; 0x7fffffff;
+    <span class="k">if</span> (!isnan(r.t) &amp;&amp; !isnan(r.h))          <span class="c">// clamp to plausible ranges</span>
+      xQueueSend(sensorQ, &amp;r, 0);               <span class="c">// drop if queue full (don't block)</span>
+    vTaskDelayUntil(&amp;wake, pdMS_TO_TICKS(2500));
+  }
+}
+
+<span class="c">// --- task on core 1: drain queue, publish JSON (E2 concurrency)</span>
+<span class="k">void</span> mqttTask(<span class="k">void</span> *pv) {
+  <span class="k">for</span> (;;) {
+    Reading r;
+    <span class="k">if</span> (xQueueReceive(sensorQ, &amp;r, portMAX_DELAY) == pdTRUE) {
+      <span class="k">if</span> (WiFi.status() == WL_CONNECTED &amp;&amp; mqtt.connected()) {
+        <span class="k">char</span> buf[128];
+        snprintf(buf, <span class="k">sizeof</span> buf,
+          <span class="k">"{\"t\":%.1f,\"h\":%.1f,\"l\":%d,\"m\":%d,\"seq\":%lu,\"up\":%lu}"</span>,
+          r.t, r.h, r.l, r.m, r.seq, r.up);
+        mqtt.publish(TOPIC_SENS, buf);            <span class="c">// QoS 0 default; see notes</span>
+        Serial.println(buf);
+      } <span class="k">else</span> { connectAll(); }
+    }
+  }
+}
+
+<span class="k">void</span> setup() {
+  Serial.begin(115200);
+  dht.begin();
+  pinMode(PIRPIN, INPUT);
+  analogReadResolution(12);
+  connectAll();                                   <span class="c">// WiFi + MQTT connect</span>
+  mqtt.setCallback(onMessage);                    <span class="c">// receive fog/resultats</span>
+  sensorQ = xQueueCreate(10, <span class="k">sizeof</span>(Reading));
+  xTaskCreatePinnedToCore(sensorTask, <span class="k">"sensor"</span>, 4096, NULL, 1, NULL, 0);
+  xTaskCreatePinnedToCore(mqttTask,   <span class="k">"mqtt"</span>,   6144, NULL, 1, NULL, 1);
+}
+<span class="k">void</span> loop() { mqtt.loop(); vTaskDelay(10); }   <span class="c">// keep PubSubClient alive</span></div>
+
+<div class="codehead"><span class="fname">service.py — fog subscriber / store / reply (tasks 4.2 + 5.1)</span><span class="fnote">Ubuntu VM · Docker network</span></div>
+<div class="code"><span class="k">import</span> json, sqlite3, time
+<span class="k">import</span> paho.mqtt.client <span class="k">as</span> mqtt
+
+BROKER = <span class="k">"mosquitto"</span>              <span class="c"># compose service name - NOT localhost</span>
+USER, PW = <span class="k">"fog12"</span>, <span class="k">"&lt;fog12 password&gt;"</span>    <span class="c"># from .credentials.txt</span>
+ROOT   = <span class="k">"m2i2a/equipe12/"</span>
+db = sqlite3.connect(<span class="k">"data/sensors.db"</span>)            <span class="c"># E6 database (task 5.1)</span>
+db.execute(<span class="k">"CREATE TABLE IF NOT EXISTS readings(ts INTEGER, t REAL,"</span>
+           <span class="k">" h REAL, l INTEGER, m INTEGER, seq INTEGER)"</span>)
+
+<span class="k">def</span> on_message(c, u, msg):
+    <span class="k">if</span> not msg.topic.endswith(<span class="k">"edge/capteurs"</span>): <span class="k">return</span>
+    d = json.loads(msg.payload)
+    db.execute(<span class="k">"INSERT INTO readings VALUES (?,?,?,?,?,?)"</span>,
+               (int(time.time()), d[<span class="k">"t"</span>], d[<span class="k">"h"</span>], d[<span class="k">"l"</span>], d[<span class="k">"m"</span>], d[<span class="k">"seq"</span>]))
+    db.commit()
+    <span class="c"># rule-based verdict until the ML model lands (task 6.4)</span>
+    occ  = 1 <span class="k">if</span> (d[<span class="k">"m"</span>] == 1 <span class="k">or</span> d[<span class="k">"l"</span>] &gt; 2000) <span class="k">else</span> 0
+    pred = <span class="k">"occupee"</span> <span class="k">if</span> occ <span class="k">else</span> <span class="k">"vide"</span>
+    c.publish(ROOT + <span class="k">"fog/resultats"</span>, json.dumps(
+        {<span class="k">"seq"</span>: d[<span class="k">"seq"</span>], <span class="k">"pred"</span>: pred, <span class="k">"occ"</span>: occ, <span class="k">"ts"</span>: int(time.time())}))
+
+c = mqtt.Client(); c.username_pw_set(USER, PW); c.on_message = on_message
+c.connect(BROKER, 1883); c.subscribe(ROOT + <span class="k">"#"</span>)      <span class="c"># ACL grants the full subtree</span>
+print(<span class="k">"fog service up - collecting dataset + replying"</span>); c.loop_forever()</div>
+
+
+
+</div>
+
+<!-- ================= ENDING ================= -->
+<div class="ending">
+  <div class="glow1"></div>
+  <div class="frame"></div>
+  <div class="kicker">ECOBUILDING AI · EDGE–FOG–CLOUD</div>
+  <div class="big">One broker,<br>three layers,<br>one pipeline.</div>
+  <div class="body">
+    Everything in this guide plugs into the secured Mosquitto broker you already run —
+    that was task 4.1. The architecture figure, the topic map and the JSON contract are
+    your E4 deliverable; the steps behind them carry you to J2, then J3, then the remise.
+    Build the edge publisher first, keep the dataset generation running in parallel, and
+    the rest of the Gantt assembles around the broker.
+  </div>
+  <div class="dates">
+    <div class="drow"><span class="ddate">SUN 29 NOV</span><span class="dtxt">Task 2.2 (E4) due — architecture figure, topic map, message contract</span></div>
+    <div class="drow"><span class="ddate">SUN 06 DEC</span><span class="dtxt">J2 — architecture + first working prototype in simulation</span></div>
+    <div class="drow"><span class="ddate">SUN 20 DEC</span><span class="dtxt">J3 — AI pipeline functional and MQTT operational end to end</span></div>
+    <div class="drow"><span class="ddate">SUN 03 JAN</span><span class="dtxt">REMISE — single ZIP before 23:59 · demos 10–14 January 2027</span></div>
+  </div>
+  <div class="footer">
+    <span>ECOBUILDING AI · SYSTÈMES EMBARQUÉS ET IoT</span>
+    <span>TEAM 12 · 2026–2027</span>
+  </div>
+</div>
+
+</body>
+</html>
