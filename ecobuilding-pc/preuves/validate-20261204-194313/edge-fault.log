@@ -1,0 +1,13 @@
+[edge-sim] publishing every 2.5s (scenario=busy, fault=sensor). Ctrl+C to stop.
+[edge-sim] (buffered) {"t":21.9,"h":54.0,"l":2312,"m":1,"mr":1,"e":1,"seq":0,"up":3}
+[edge-sim] connected to 127.0.0.1
+[edge-sim] model update applied: {"l_hi":358,"mr_w":5,"m_w":0,"l_w":6,"bias":4,"ver":"em-1c6e5342"}
+[edge-sim] fog says: {"seq":0,"pred":"occupee","occ":1,"e":1,"t":21.9,"h":54.0,"l":2312,"m":1,"ts":1796409932,"mr":1,"lat_ms":69.471,"ver":"4885cd122df1"}
+[edge-sim] {"t":22.0,"h":53.8,"l":2266,"m":1,"mr":1,"e":1,"seq":1,"up":2505}
+[edge-sim] fog says: {"seq":1,"pred":"occupee","occ":1,"e":1,"t":22.0,"h":53.8,"l":2266,"m":1,"ts":1796409935,"mr":1,"lat_ms":0.65,"ver":"2a362c251469"}
+[edge] implausible reading dropped (t=nan, h=54.0, l=2341)
+[edge] implausible reading dropped (t=22.0, h=52.5, l=-20)
+[edge] implausible reading dropped (t=21.9, h=55.3, l=-20)
+[edge-sim] broker connection lost - reconnecting, samples are buffered
+
+[edge-sim] stopped: 2 published, 3 implausible dropped, 0 lost (buffer full)

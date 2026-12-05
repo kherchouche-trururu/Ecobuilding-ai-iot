@@ -1,0 +1,10 @@
+[lat] probing 100 round-trips to 127.0.0.1 (every 0.3s)...
+
+== Edge -> Fog round-trip (100/100 answered) ==
+  mean :     43.9 ms
+  std  :      2.7 ms
+  min  :     41.6 ms
+  p95  :     45.4 ms
+  max  :     68.3 ms
+[lat] per-probe CSV written to /mnt/c/Users/moham/Desktop/djerbi/ecobuilding-pc/tools/latency_results.csv
+[lat] label these values [M] (network+fog) / [I] (edge on PC), F.7
