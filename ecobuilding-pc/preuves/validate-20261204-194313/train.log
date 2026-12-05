@@ -1,0 +1,96 @@
+[cloud] dataset: 34560 rows from csv:/tmp/ecobuilding-validate.eZPE14/ds24.csv
+[cloud] labels : 18103 occupied / 16457 empty
+[cloud] split  : chronological (no leakage): train 20736 / val 6912 / test 6912 rows, time-ordered
+
+== Reference - DecisionTree d=5 [validation] ==
+  accuracy  : 0.981
+  precision : 0.980
+  recall    : 0.989
+  f1        : 0.985
+  confusion :
+    [2582   84]
+    [  46 4200]
+
+== Reference - DecisionTree d=5 [TEST] ==
+  accuracy  : 0.979
+  precision : 0.981
+  recall    : 0.989
+  f1        : 0.985
+  confusion :
+    [2108   92]
+    [  52 4660]
+
+== Advanced - RandomForest 100x8 [validation] ==
+  accuracy  : 0.981
+  precision : 0.980
+  recall    : 0.989
+  f1        : 0.985
+  confusion :
+    [2582   84]
+    [  46 4200]
+
+== Advanced - RandomForest 100x8 [TEST] ==
+  accuracy  : 0.979
+  precision : 0.981
+  recall    : 0.989
+  f1        : 0.985
+  confusion :
+    [2108   92]
+    [  52 4660]
+
+== Edge candidate - tiny tree d=3 [validation] ==
+  accuracy  : 0.981
+  precision : 0.980
+  recall    : 0.989
+  f1        : 0.985
+  confusion :
+    [2582   84]
+    [  46 4200]
+
+== Edge EM (5 integers) [TEST] ==
+  accuracy  : 0.979
+  precision : 0.981
+  recall    : 0.989
+  f1        : 0.985
+  confusion :
+    [2108   92]
+    [  52 4660]
+
+  EM parameters (sketch.ino EM struct / edge_model.json):
+    { l_hi: 358, mr_w: 5, m_w: 0, l_w: 6, bias: 4 }
+  tiny-tree rules (for the report, model_edge_rules.txt):
+  |--- l <= 1283.50
+  |   |--- mr <= 0.50
+  |   |   |--- h <= 49.65
+  |   |   |   |--- class: 0
+  |   |   |--- h >  49.65
+  |   |   |   |--- class: 0
+  |   |--- mr >  0.50
+  |   |   |--- l <= 358.50
+  |   |   |   |--- class: 1
+  |   |   |--- l >  358.50
+  |   |   |   |--- class: 0
+  |--- l >  1283.50
+  |   |--- l <= 2511.50
+  |   |   |--- t <= 20.95
+  |   |   |   |--- class: 1
+  |   |   |--- t >  20.95
+  |   |   |   |--- class: 1
+  |   |--- l >  2511.50
+  |   |   |--- l <= 2512.50
+  |   |   |   |--- class: 1
+  |   |   |--- l >  2512.50
+  |   |   |   |--- class: 1
+  
+
+[cloud] deployed Reference - DecisionTree d=5 (selected on validation F1=0.9848) -> /mnt/c/Users/moham/Desktop/djerbi/ecobuilding-pc/fog/model_fog.joblib
+[cloud] restart fog_service.py (or POST /api/reload) to use it
+[cloud] metrics table -> /mnt/c/Users/moham/Desktop/djerbi/ecobuilding-pc/cloud/models/results.csv
+
+[cloud] compression summary (for section 5 of the report):
+    Reference - DecisionTree d=5 [TEST]    size      2.5 Ko   infer ~286.3 us [I]
+    Advanced - RandomForest 100x8 [TEST]   size    552.0 Ko   infer ~69237.0 us [I]
+    Edge EM (5 integers) [TEST]            size      0.1 Ko   infer ~16.5 us [I]
+    compression loss forest -> EM: +0.0000 F1 (measured, 139 B vs 552 Ko)
+
+[cloud] NOTE: on noiseless synthetic data expect ~1.000 everywhere - it is a pipeline sanity check, not a result. Retrain on real data (--from-db) or noise-injected synthetic data for the report numbers.

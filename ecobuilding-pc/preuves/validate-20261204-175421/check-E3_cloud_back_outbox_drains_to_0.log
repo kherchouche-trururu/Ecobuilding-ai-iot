@@ -1,0 +1,16 @@
+cloud answering after ~5 s
+t+1s  outbox pending = 5
+t+2s  outbox pending = 5
+t+3s  outbox pending = 5
+t+4s  outbox pending = 5
+t+5s  outbox pending = 5
+t+6s  outbox pending = 5
+t+7s  outbox pending = 5
+t+8s  outbox pending = 5
+t+9s  outbox pending = 5
+t+10s  outbox pending = 5
+t+11s  outbox pending = 5
+t+12s  outbox pending = 5
+t+13s  outbox pending = 5
+t+14s  outbox pending = 5
+t+15s  outbox pending = 0
