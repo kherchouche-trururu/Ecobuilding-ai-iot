@@ -1,0 +1,15 @@
+[edge-sim] publishing every 2.5s (scenario=busy, fault=loss). Ctrl+C to stop.
+[edge-sim] (buffered) {"t":22.9,"h":52.0,"l":2380,"m":1,"mr":1,"e":1,"seq":0,"up":2}
+[edge-sim] connected to 127.0.0.1
+[edge-sim] model update applied: {"l_hi":358,"mr_w":5,"m_w":0,"l_w":6,"bias":4,"ver":"em-1c6e5342"}
+[edge-sim] fog says: {"seq":0,"pred":"occupee","occ":1,"e":1,"t":22.9,"h":52.0,"l":2380,"m":1,"ts":1796403413,"mr":1,"lat_ms":0.514,"ver":"2a362c251469"}
+[edge] sample seq=1 lost on the wire (fault injection)
+[edge-sim] {"t":23.0,"h":53.3,"l":2410,"m":1,"mr":1,"e":1,"seq":2,"up":5003}
+[edge-sim] fog says: {"seq":2,"pred":"occupee","occ":1,"e":1,"t":23.0,"h":53.3,"l":2410,"m":1,"ts":1796403417,"mr":1,"lat_ms":0.557,"ver":"2a362c251469"}
+[edge-sim] {"t":23.0,"h":51.5,"l":2376,"m":1,"mr":1,"e":1,"seq":3,"up":7503}
+[edge-sim] fog says: {"seq":3,"pred":"occupee","occ":1,"e":1,"t":23.0,"h":51.5,"l":2376,"m":1,"ts":1796403420,"mr":1,"lat_ms":0.879,"ver":"2a362c251469"}
+[edge] sample seq=4 lost on the wire (fault injection)
+[edge] sample seq=5 lost on the wire (fault injection)
+[edge-sim] broker connection lost - reconnecting, samples are buffered
+
+[edge-sim] stopped: 3 published, 0 implausible dropped, 0 lost (buffer full)

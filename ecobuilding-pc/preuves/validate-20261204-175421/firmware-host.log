@@ -1,0 +1,3 @@
+!! no C++ compiler found. Options:
+   COMPILER='g++ -std=c++17 -O1' bash tests/fw/run_host_test.sh
+   pip install ziglang && bash tests/fw/run_host_test.sh
