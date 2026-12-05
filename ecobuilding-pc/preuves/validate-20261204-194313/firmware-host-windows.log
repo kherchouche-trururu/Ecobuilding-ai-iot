@@ -1,0 +1,64 @@
+== host-side firmware test (real sketch.ino + mock HAL) ==
+compiler: python -m ziglang c++ -std=c++17 -O1
+== EcoBuilding AI · firmware host test ==
+PASS  T1a bright room -> occupied
+PASS  T1b dark & quiet -> empty
+PASS  T1c recent motion -> occupied
+PASS  T1d trained EM: lamp threshold 358 -> occupied
+PASS  T2a normal reading accepted
+PASS  T2b NaN temperature dropped
+PASS  T2c 85 degC dropped (out of range)
+PASS  T2d humidity 120% dropped
+PASS  T3a jsonInt reads l_hi
+PASS  T3b jsonInt default on missing key
+PASS  T3c jsonString reads ver
+-- starting the 3 FreeRTOS tasks (real threads) --
+[sketch] [wifi] connected, ip=10.13.37.2 rssi=-40
+
+[sketch] [mqtt] connected
+PASS  T4a subscribes fog/resultats at QoS 1
+PASS  T4b subscribes edge/commande/modele at QoS 1
+[sketch] [infer] seq=0 e=0 (0 us)
+
+[sketch] [pub] {"t":24.0,"h":45.0,"l":700,"m":0,"mr":0,"e":0,"seq":0,"up":1003953498}
+
+[sketch] [infer] seq=1 e=0 (0 us)
+
+[sketch] [pub] {"t":24.0,"h":45.0,"l":700,"m":0,"mr":0,"e":0,"seq":1,"up":1003956003}
+
+[sketch] [infer] seq=2 e=0 (0 us)
+
+[sketch] [pub] {"t":24.0,"h":45.0,"l":700,"m":0,"mr":0,"e":0,"seq":2,"up":1003958505}
+
+PASS  T5a at least 2 samples published in 5.6 s
+PASS  T5e JSON contract: all 8 fields present
+PASS  T5b sampling period ~2.5 s (vTaskDelayUntil)
+PASS  T5c sensor publishes are QoS 1
+PASS  T5d seq strictly increasing
+[sketch] [infer] seq=3 e=1 (0 us)
+
+[sketch] [pub] {"t":24.0,"h":45.0,"l":700,"m":1,"mr":1,"e":1,"seq":3,"up":1003959108}
+
+PASS  T6 PIR event -> extra sample within one tick
+[sketch] [edge] model update applied: l_hi=358 mr_w=5 m_w=0 l_w=6 bias=4 (ver=em-hosttest)
+
+PASS  T7a default verdict was empty(0)
+PASS  T7b new model applied (l_hi=358)
+PASS  T7c verdict flipped to occupied(1)
+PASS  T7d version tag stored
+[sketch] [infer] seq=4 e=1 (0 us)
+
+[sketch] [infer] seq=5 e=1 (0 us)
+
+PASS  T8a no publish while offline
+[sketch] [wifi] connected, ip=10.13.37.2 rssi=-40
+
+[sketch] [mqtt] connected
+[sketch] [infer] seq=6 e=1 (1 us)
+
+[sketch] [pub] {"t":24.0,"h":45.0,"l":700,"m":0,"mr":1,"e":1,"seq":6,"up":1003966022}
+
+PASS  T8b buffered readings flushed on reconnect
+PASS  T8c flush is oldest-first (contract order)
+PASS  T9 status published retained QoS 1 with buf/dropped
+== Result: 27 pass, 0 fail ==

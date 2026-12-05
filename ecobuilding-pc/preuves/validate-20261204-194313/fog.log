@@ -1,0 +1,174 @@
+[fog] model_fog.joblib loaded: DecisionTreeClassifier v=2a362c251469 (2563 bytes)
+[fog] service up: broker=127.0.0.1:1883 db=/tmp/ecobuilding-validate.eZPE14/sensors.db api=http://localhost:18000/api/status cloud=http://127.0.0.1:18001 infer=local
+[fog] REST API on http://0.0.0.0:18000/api/status
+[fog] connected, subscribing m2i2a/equipe12/#
+[fog] edge model published (retained) on m2i2a/equipe12/edge/commande/modele: {'l_hi': 358, 'mr_w': 5, 'm_w': 0, 'l_w': 6, 'bias': 4, 'ver': 'em-1c6e5342'}
+[edge-status] {"node": "edge-sim", "wifi": "ok", "rssi": -46, "ip": "127.0.0.1", "buf": 1, "dropped": 0, "seq": 1, "up": 38, "sent": 0, "implausible": 0, "model": "default", "fault": "loss"}
+[edge-status] {"node": "edge-sim", "wifi": "ok", "rssi": -48, "ip": "127.0.0.1", "buf": 1, "dropped": 0, "seq": 1, "up": 35, "sent": 0, "implausible": 0, "model": "default", "fault": "none"}
+[fog] seq=0 t=21.9C h=54.0% l=2312 m=1 mr=1 e=1 -> occupee
+[fog] seq=1 t=22.0C h=53.8% l=2266 m=1 mr=1 e=1 -> occupee
+[fog] seq=2 t=21.9C h=54.0% l=2341 m=1 mr=1 e=1 -> occupee
+[fog] seq=3 t=22.0C h=52.9% l=2286 m=1 mr=1 e=1 -> occupee
+[fog] seq=4 t=21.8C h=52.7% l=2278 m=1 mr=1 e=1 -> occupee
+[fog] rejected message (missing or non-numeric 'h'): {"t": 23.0}
+[fog] probe seq=900000 t=21.0C h=50.0% l=1500 m=0 mr=0 e=-1 -> occupee
+[fog] probe seq=900001 t=21.0C h=50.0% l=1500 m=0 mr=0 e=-1 -> occupee
+[fog] probe seq=900002 t=21.0C h=50.0% l=1500 m=0 mr=0 e=-1 -> occupee
+[fog] probe seq=900003 t=21.0C h=50.0% l=1500 m=0 mr=0 e=-1 -> occupee
+[fog] probe seq=900004 t=21.0C h=50.0% l=1500 m=0 mr=0 e=-1 -> occupee
+[fog] probe seq=900005 t=21.0C h=50.0% l=1500 m=0 mr=0 e=-1 -> occupee
+[fog] probe seq=900006 t=21.0C h=50.0% l=1500 m=0 mr=0 e=-1 -> occupee
+[fog] probe seq=900007 t=21.0C h=50.0% l=1500 m=0 mr=0 e=-1 -> occupee
+[fog] probe seq=900008 t=21.0C h=50.0% l=1500 m=0 mr=0 e=-1 -> occupee
+[fog] probe seq=900009 t=21.0C h=50.0% l=1500 m=0 mr=0 e=-1 -> occupee
+[fog] probe seq=900010 t=21.0C h=50.0% l=1500 m=0 mr=0 e=-1 -> occupee
+[fog] probe seq=900011 t=21.0C h=50.0% l=1500 m=0 mr=0 e=-1 -> occupee
+[fog] probe seq=900012 t=21.0C h=50.0% l=1500 m=0 mr=0 e=-1 -> occupee
+[fog] probe seq=900013 t=21.0C h=50.0% l=1500 m=0 mr=0 e=-1 -> occupee
+[fog] probe seq=900014 t=21.0C h=50.0% l=1500 m=0 mr=0 e=-1 -> occupee
+[fog] probe seq=900015 t=21.0C h=50.0% l=1500 m=0 mr=0 e=-1 -> occupee
+[fog] probe seq=900016 t=21.0C h=50.0% l=1500 m=0 mr=0 e=-1 -> occupee
+[fog] probe seq=900017 t=21.0C h=50.0% l=1500 m=0 mr=0 e=-1 -> occupee
+[fog] probe seq=900018 t=21.0C h=50.0% l=1500 m=0 mr=0 e=-1 -> occupee
+[fog] probe seq=900019 t=21.0C h=50.0% l=1500 m=0 mr=0 e=-1 -> occupee
+[fog] probe seq=900020 t=21.0C h=50.0% l=1500 m=0 mr=0 e=-1 -> occupee
+[fog] probe seq=900021 t=21.0C h=50.0% l=1500 m=0 mr=0 e=-1 -> occupee
+[fog] probe seq=900022 t=21.0C h=50.0% l=1500 m=0 mr=0 e=-1 -> occupee
+[fog] probe seq=900023 t=21.0C h=50.0% l=1500 m=0 mr=0 e=-1 -> occupee
+[fog] probe seq=900024 t=21.0C h=50.0% l=1500 m=0 mr=0 e=-1 -> occupee
+[fog] probe seq=900025 t=21.0C h=50.0% l=1500 m=0 mr=0 e=-1 -> occupee
+[fog] probe seq=900026 t=21.0C h=50.0% l=1500 m=0 mr=0 e=-1 -> occupee
+[fog] probe seq=900027 t=21.0C h=50.0% l=1500 m=0 mr=0 e=-1 -> occupee
+[fog] probe seq=900028 t=21.0C h=50.0% l=1500 m=0 mr=0 e=-1 -> occupee
+[fog] probe seq=900029 t=21.0C h=50.0% l=1500 m=0 mr=0 e=-1 -> occupee
+[fog] probe seq=900000 t=21.0C h=50.0% l=1500 m=0 mr=0 e=-1 -> occupee
+[fog] probe seq=900001 t=21.0C h=50.0% l=1500 m=0 mr=0 e=-1 -> occupee
+[fog] probe seq=900002 t=21.0C h=50.0% l=1500 m=0 mr=0 e=-1 -> occupee
+[fog] probe seq=900003 t=21.0C h=50.0% l=1500 m=0 mr=0 e=-1 -> occupee
+[fog] probe seq=900004 t=21.0C h=50.0% l=1500 m=0 mr=0 e=-1 -> occupee
+[fog] probe seq=900005 t=21.0C h=50.0% l=1500 m=0 mr=0 e=-1 -> occupee
+[fog] probe seq=900006 t=21.0C h=50.0% l=1500 m=0 mr=0 e=-1 -> occupee
+[fog] probe seq=900007 t=21.0C h=50.0% l=1500 m=0 mr=0 e=-1 -> occupee
+[fog] probe seq=900008 t=21.0C h=50.0% l=1500 m=0 mr=0 e=-1 -> occupee
+[fog] probe seq=900009 t=21.0C h=50.0% l=1500 m=0 mr=0 e=-1 -> occupee
+[fog] probe seq=900010 t=21.0C h=50.0% l=1500 m=0 mr=0 e=-1 -> occupee
+[fog] probe seq=900011 t=21.0C h=50.0% l=1500 m=0 mr=0 e=-1 -> occupee
+[fog] probe seq=900012 t=21.0C h=50.0% l=1500 m=0 mr=0 e=-1 -> occupee
+[fog] probe seq=900013 t=21.0C h=50.0% l=1500 m=0 mr=0 e=-1 -> occupee
+[fog] probe seq=900014 t=21.0C h=50.0% l=1500 m=0 mr=0 e=-1 -> occupee
+[fog] probe seq=900015 t=21.0C h=50.0% l=1500 m=0 mr=0 e=-1 -> occupee
+[fog] probe seq=900016 t=21.0C h=50.0% l=1500 m=0 mr=0 e=-1 -> occupee
+[fog] probe seq=900017 t=21.0C h=50.0% l=1500 m=0 mr=0 e=-1 -> occupee
+[fog] probe seq=900018 t=21.0C h=50.0% l=1500 m=0 mr=0 e=-1 -> occupee
+[fog] probe seq=900019 t=21.0C h=50.0% l=1500 m=0 mr=0 e=-1 -> occupee
+[fog] probe seq=900020 t=21.0C h=50.0% l=1500 m=0 mr=0 e=-1 -> occupee
+[fog] probe seq=900021 t=21.0C h=50.0% l=1500 m=0 mr=0 e=-1 -> occupee
+[fog] probe seq=900022 t=21.0C h=50.0% l=1500 m=0 mr=0 e=-1 -> occupee
+[fog] probe seq=900023 t=21.0C h=50.0% l=1500 m=0 mr=0 e=-1 -> occupee
+[fog] probe seq=900024 t=21.0C h=50.0% l=1500 m=0 mr=0 e=-1 -> occupee
+[fog] probe seq=900025 t=21.0C h=50.0% l=1500 m=0 mr=0 e=-1 -> occupee
+[fog] probe seq=900026 t=21.0C h=50.0% l=1500 m=0 mr=0 e=-1 -> occupee
+[fog] probe seq=900027 t=21.0C h=50.0% l=1500 m=0 mr=0 e=-1 -> occupee
+[fog] probe seq=900028 t=21.0C h=50.0% l=1500 m=0 mr=0 e=-1 -> occupee
+[fog] probe seq=900029 t=21.0C h=50.0% l=1500 m=0 mr=0 e=-1 -> occupee
+[fog] probe seq=900030 t=21.0C h=50.0% l=1500 m=0 mr=0 e=-1 -> occupee
+[fog] probe seq=900031 t=21.0C h=50.0% l=1500 m=0 mr=0 e=-1 -> occupee
+[fog] probe seq=900032 t=21.0C h=50.0% l=1500 m=0 mr=0 e=-1 -> occupee
+[fog] probe seq=900033 t=21.0C h=50.0% l=1500 m=0 mr=0 e=-1 -> occupee
+[fog] probe seq=900034 t=21.0C h=50.0% l=1500 m=0 mr=0 e=-1 -> occupee
+[fog] probe seq=900035 t=21.0C h=50.0% l=1500 m=0 mr=0 e=-1 -> occupee
+[fog] probe seq=900036 t=21.0C h=50.0% l=1500 m=0 mr=0 e=-1 -> occupee
+[fog] probe seq=900037 t=21.0C h=50.0% l=1500 m=0 mr=0 e=-1 -> occupee
+[fog] probe seq=900038 t=21.0C h=50.0% l=1500 m=0 mr=0 e=-1 -> occupee
+[fog] probe seq=900039 t=21.0C h=50.0% l=1500 m=0 mr=0 e=-1 -> occupee
+[fog] probe seq=900040 t=21.0C h=50.0% l=1500 m=0 mr=0 e=-1 -> occupee
+[fog] probe seq=900041 t=21.0C h=50.0% l=1500 m=0 mr=0 e=-1 -> occupee
+[fog] probe seq=900042 t=21.0C h=50.0% l=1500 m=0 mr=0 e=-1 -> occupee
+[fog] probe seq=900043 t=21.0C h=50.0% l=1500 m=0 mr=0 e=-1 -> occupee
+[fog] probe seq=900044 t=21.0C h=50.0% l=1500 m=0 mr=0 e=-1 -> occupee
+[fog] probe seq=900045 t=21.0C h=50.0% l=1500 m=0 mr=0 e=-1 -> occupee
+[fog] probe seq=900046 t=21.0C h=50.0% l=1500 m=0 mr=0 e=-1 -> occupee
+[fog] probe seq=900047 t=21.0C h=50.0% l=1500 m=0 mr=0 e=-1 -> occupee
+[fog] probe seq=900048 t=21.0C h=50.0% l=1500 m=0 mr=0 e=-1 -> occupee
+[fog] probe seq=900049 t=21.0C h=50.0% l=1500 m=0 mr=0 e=-1 -> occupee
+[fog] probe seq=900050 t=21.0C h=50.0% l=1500 m=0 mr=0 e=-1 -> occupee
+[fog] probe seq=900051 t=21.0C h=50.0% l=1500 m=0 mr=0 e=-1 -> occupee
+[fog] probe seq=900052 t=21.0C h=50.0% l=1500 m=0 mr=0 e=-1 -> occupee
+[fog] probe seq=900053 t=21.0C h=50.0% l=1500 m=0 mr=0 e=-1 -> occupee
+[fog] probe seq=900054 t=21.0C h=50.0% l=1500 m=0 mr=0 e=-1 -> occupee
+[fog] probe seq=900055 t=21.0C h=50.0% l=1500 m=0 mr=0 e=-1 -> occupee
+[fog] probe seq=900056 t=21.0C h=50.0% l=1500 m=0 mr=0 e=-1 -> occupee
+[fog] probe seq=900057 t=21.0C h=50.0% l=1500 m=0 mr=0 e=-1 -> occupee
+[fog] probe seq=900058 t=21.0C h=50.0% l=1500 m=0 mr=0 e=-1 -> occupee
+[fog] probe seq=900059 t=21.0C h=50.0% l=1500 m=0 mr=0 e=-1 -> occupee
+[fog] probe seq=900060 t=21.0C h=50.0% l=1500 m=0 mr=0 e=-1 -> occupee
+[fog] probe seq=900061 t=21.0C h=50.0% l=1500 m=0 mr=0 e=-1 -> occupee
+[fog] probe seq=900062 t=21.0C h=50.0% l=1500 m=0 mr=0 e=-1 -> occupee
+[fog] probe seq=900063 t=21.0C h=50.0% l=1500 m=0 mr=0 e=-1 -> occupee
+[fog] probe seq=900064 t=21.0C h=50.0% l=1500 m=0 mr=0 e=-1 -> occupee
+[fog] probe seq=900065 t=21.0C h=50.0% l=1500 m=0 mr=0 e=-1 -> occupee
+[fog] probe seq=900066 t=21.0C h=50.0% l=1500 m=0 mr=0 e=-1 -> occupee
+[fog] probe seq=900067 t=21.0C h=50.0% l=1500 m=0 mr=0 e=-1 -> occupee
+[fog] probe seq=900068 t=21.0C h=50.0% l=1500 m=0 mr=0 e=-1 -> occupee
+[fog] probe seq=900069 t=21.0C h=50.0% l=1500 m=0 mr=0 e=-1 -> occupee
+[fog] probe seq=900070 t=21.0C h=50.0% l=1500 m=0 mr=0 e=-1 -> occupee
+[fog] probe seq=900071 t=21.0C h=50.0% l=1500 m=0 mr=0 e=-1 -> occupee
+[fog] probe seq=900072 t=21.0C h=50.0% l=1500 m=0 mr=0 e=-1 -> occupee
+[fog] probe seq=900073 t=21.0C h=50.0% l=1500 m=0 mr=0 e=-1 -> occupee
+[fog] probe seq=900074 t=21.0C h=50.0% l=1500 m=0 mr=0 e=-1 -> occupee
+[fog] probe seq=900075 t=21.0C h=50.0% l=1500 m=0 mr=0 e=-1 -> occupee
+[fog] probe seq=900076 t=21.0C h=50.0% l=1500 m=0 mr=0 e=-1 -> occupee
+[fog] probe seq=900077 t=21.0C h=50.0% l=1500 m=0 mr=0 e=-1 -> occupee
+[fog] probe seq=900078 t=21.0C h=50.0% l=1500 m=0 mr=0 e=-1 -> occupee
+[fog] probe seq=900079 t=21.0C h=50.0% l=1500 m=0 mr=0 e=-1 -> occupee
+[fog] probe seq=900080 t=21.0C h=50.0% l=1500 m=0 mr=0 e=-1 -> occupee
+[fog] probe seq=900081 t=21.0C h=50.0% l=1500 m=0 mr=0 e=-1 -> occupee
+[fog] probe seq=900082 t=21.0C h=50.0% l=1500 m=0 mr=0 e=-1 -> occupee
+[fog] probe seq=900083 t=21.0C h=50.0% l=1500 m=0 mr=0 e=-1 -> occupee
+[fog] probe seq=900084 t=21.0C h=50.0% l=1500 m=0 mr=0 e=-1 -> occupee
+[fog] probe seq=900085 t=21.0C h=50.0% l=1500 m=0 mr=0 e=-1 -> occupee
+[fog] probe seq=900086 t=21.0C h=50.0% l=1500 m=0 mr=0 e=-1 -> occupee
+[fog] probe seq=900087 t=21.0C h=50.0% l=1500 m=0 mr=0 e=-1 -> occupee
+[fog] probe seq=900088 t=21.0C h=50.0% l=1500 m=0 mr=0 e=-1 -> occupee
+[fog] probe seq=900089 t=21.0C h=50.0% l=1500 m=0 mr=0 e=-1 -> occupee
+[fog] probe seq=900090 t=21.0C h=50.0% l=1500 m=0 mr=0 e=-1 -> occupee
+[fog] probe seq=900091 t=21.0C h=50.0% l=1500 m=0 mr=0 e=-1 -> occupee
+[fog] probe seq=900092 t=21.0C h=50.0% l=1500 m=0 mr=0 e=-1 -> occupee
+[fog] probe seq=900093 t=21.0C h=50.0% l=1500 m=0 mr=0 e=-1 -> occupee
+[fog] probe seq=900094 t=21.0C h=50.0% l=1500 m=0 mr=0 e=-1 -> occupee
+[fog] probe seq=900095 t=21.0C h=50.0% l=1500 m=0 mr=0 e=-1 -> occupee
+[fog] probe seq=900096 t=21.0C h=50.0% l=1500 m=0 mr=0 e=-1 -> occupee
+[fog] probe seq=900097 t=21.0C h=50.0% l=1500 m=0 mr=0 e=-1 -> occupee
+[fog] probe seq=900098 t=21.0C h=50.0% l=1500 m=0 mr=0 e=-1 -> occupee
+[fog] probe seq=900099 t=21.0C h=50.0% l=1500 m=0 mr=0 e=-1 -> occupee
+[edge-status] {"node": "edge-sim", "wifi": "ok", "rssi": -48, "ip": "127.0.0.1", "buf": 1, "dropped": 0, "seq": 1, "up": 35, "sent": 0, "implausible": 0, "model": "default", "fault": "none"}
+[fog] seq=0 t=21.9C h=54.0% l=2312 m=1 mr=1 e=1 -> occupee
+[fog] cloud unreachable, retry in 2s (URLError: <urlopen error [Errno 111] Connection refused>)
+[fog] seq=1 t=22.0C h=53.8% l=2266 m=1 mr=1 e=1 -> occupee
+[fog] cloud unreachable, retry in 4s (URLError: <urlopen error [Errno 111] Connection refused>)
+[fog] seq=2 t=21.9C h=54.0% l=2341 m=1 mr=1 e=1 -> occupee
+[fog] cloud unreachable, retry in 8s (URLError: <urlopen error [Errno 111] Connection refused>)
+[fog] seq=3 t=22.0C h=52.9% l=2286 m=1 mr=1 e=1 -> occupee
+[fog] seq=4 t=21.8C h=52.7% l=2278 m=1 mr=1 e=1 -> occupee
+[fog] cloud delivered model RandomForestClassifier v=4885cd122df1 (565255 bytes) - reloaded
+[edge-status] {"node": "edge-sim", "wifi": "ok", "rssi": -48, "ip": "127.0.0.1", "buf": 1, "dropped": 0, "seq": 1, "up": 32, "sent": 0, "implausible": 0, "model": "default", "fault": "sensor"}
+[fog] seq=0 t=21.9C h=54.0% l=2312 m=1 mr=1 e=1 -> occupee
+[fog] cloud delivered model DecisionTreeClassifier v=2a362c251469 (2563 bytes) - reloaded
+[fog] seq=1 t=22.0C h=53.8% l=2266 m=1 mr=1 e=1 -> occupee
+[edge-status] {"node": "edge-sim", "wifi": "ok", "rssi": -46, "ip": "127.0.0.1", "buf": 1, "dropped": 0, "seq": 1, "up": 32, "sent": 0, "implausible": 0, "model": "default", "fault": "loss"}
+[fog] seq=0 t=21.9C h=54.0% l=2312 m=1 mr=1 e=1 -> occupee
+[fog] seq=2 t=21.9C h=55.2% l=2343 m=1 mr=1 e=1 -> occupee
+[fog] seq=3 t=21.9C h=53.4% l=2309 m=1 mr=1 e=1 -> occupee
+[fog] broker connection lost (rc=Unspecified error) - reconnecting...
+[fog] connected, subscribing m2i2a/equipe12/#
+[fog] edge model published (retained) on m2i2a/equipe12/edge/commande/modele: {'l_hi': 358, 'mr_w': 5, 'm_w': 0, 'l_w': 6, 'bias': 4, 'ver': 'em-1c6e5342'}
+[edge-status] {"node": "edge-sim", "wifi": "ok", "rssi": -46, "ip": "127.0.0.1", "buf": 1, "dropped": 0, "seq": 1, "up": 32, "sent": 0, "implausible": 0, "model": "default", "fault": "loss"}
+[edge-status] {"node": "edge-sim", "wifi": "ok", "rssi": -50, "ip": "127.0.0.1", "buf": 7, "dropped": 0, "seq": 7, "up": 15038, "sent": 0, "implausible": 0, "model": "default", "fault": "none"}
+[fog] seq=0 t=21.9C h=54.0% l=2312 m=1 mr=1 e=1 -> occupee
+[fog] seq=1 t=22.0C h=53.0% l=2241 m=1 mr=1 e=1 -> occupee
+[fog] seq=2 t=22.0C h=54.4% l=2344 m=1 mr=1 e=1 -> occupee
+[fog] seq=3 t=21.9C h=53.8% l=2316 m=1 mr=1 e=1 -> occupee
+[fog] seq=4 t=22.0C h=55.3% l=2289 m=1 mr=1 e=1 -> occupee
+[fog] seq=5 t=21.9C h=54.2% l=2312 m=1 mr=1 e=1 -> occupee
+[fog] seq=6 t=22.0C h=52.5% l=2304 m=1 mr=1 e=1 -> occupee
+[fog] seq=7 t=22.0C h=53.7% l=2332 m=1 mr=1 e=1 -> occupee

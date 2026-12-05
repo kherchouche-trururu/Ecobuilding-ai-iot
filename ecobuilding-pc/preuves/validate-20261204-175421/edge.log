@@ -1,0 +1,15 @@
+[edge-sim] publishing every 2.5s (scenario=busy, fault=none). Ctrl+C to stop.
+[edge-sim] (buffered) {"t":22.9,"h":52.0,"l":2380,"m":1,"mr":1,"e":1,"seq":0,"up":3}
+[edge-sim] connected to 127.0.0.1
+[edge-sim] model update applied: {"l_hi":358,"mr_w":5,"m_w":0,"l_w":6,"bias":4,"ver":"em-1c6e5342"}
+[edge-sim] fog says: {"seq":0,"pred":"occupee","occ":1,"e":1,"t":22.9,"h":52.0,"l":2380,"m":1,"ts":1796403295,"mr":1,"lat_ms":0.653,"ver":"2a362c251469"}
+[edge-sim] {"t":23.1,"h":51.9,"l":2334,"m":1,"mr":1,"e":1,"seq":1,"up":2503}
+[edge-sim] fog says: {"seq":1,"pred":"occupee","occ":1,"e":1,"t":23.1,"h":51.9,"l":2334,"m":1,"ts":1796403297,"mr":1,"lat_ms":0.548,"ver":"2a362c251469"}
+[edge-sim] {"t":22.9,"h":52.1,"l":2408,"m":1,"mr":1,"e":1,"seq":2,"up":5003}
+[edge-sim] fog says: {"seq":2,"pred":"occupee","occ":1,"e":1,"t":22.9,"h":52.1,"l":2408,"m":1,"ts":1796403300,"mr":1,"lat_ms":0.622,"ver":"2a362c251469"}
+[edge-sim] {"t":23.0,"h":51.0,"l":2353,"m":1,"mr":1,"e":1,"seq":3,"up":7505}
+[edge-sim] fog says: {"seq":3,"pred":"occupee","occ":1,"e":1,"t":23.0,"h":51.0,"l":2353,"m":1,"ts":1796403302,"mr":1,"lat_ms":0.706,"ver":"2a362c251469"}
+[edge-sim] {"t":22.9,"h":50.7,"l":2346,"m":1,"mr":1,"e":1,"seq":4,"up":10006}
+[edge-sim] broker connection lost - reconnecting, samples are buffered
+
+[edge-sim] stopped: 5 published, 0 implausible dropped, 0 lost (buffer full)
