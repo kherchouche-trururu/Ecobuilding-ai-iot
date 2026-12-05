@@ -1,0 +1,16 @@
+# never commit credentials, models or local data (cahier des charges 7.2)
+.ecobuilding-ai/
+.env
+broker/mosquitto/passwd
+preuves/
+fog/data/
+fog/model_fog.joblib
+cloud/cloud.db
+cloud/models/*.joblib
+tools/log.csv
+tools/latency_results.csv
+__pycache__/
+*.pyc
+tests/fw/fw_test.exe
+tests/fw/fw_test.pdb
+tests/fw/build_errors.log
