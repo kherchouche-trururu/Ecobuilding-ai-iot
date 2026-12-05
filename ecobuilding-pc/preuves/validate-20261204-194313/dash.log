@@ -1,0 +1,321 @@
+[dash] connecting to 127.0.0.1:1883 (CSV log: /tmp/ecobuilding-validate.eZPE14/log.csv)
+[19:43:44] connect   connected, listening on m2i2a/equipe12/# ...
+[19:43:44] modele    edge model update published: {"l_hi": 358, "mr_w": 5, "m_w": 0, "l_w": 6, "bias": 4, "ver": "em-1c6e5342"}
+[19:43:44] status    {"node": "edge-sim", "wifi": "ok", "rssi": -46, "ip": "127.0.0.1", "buf": 1, "dropped": 0, "seq": 1, "up": 38, "sent": 0, "implausible": 0, "model": "default", "fault": "loss"}
+[19:43:45] status    {"node": "edge-sim", "wifi": "ok", "rssi": -48, "ip": "127.0.0.1", "buf": 1, "dropped": 0, "seq": 1, "up": 35, "sent": 0, "implausible": 0, "model": "default", "fault": "none"}
+[19:43:45] capteurs  t= 21.9C h= 54.0% l=2312 m=1 mr=1 e=1 seq=0
+[19:43:45] verdict   seq=0 -> occupee (occ=1, edge said 1)
+[19:43:48] capteurs  t= 22.0C h= 53.8% l=2266 m=1 mr=1 e=1 seq=1
+[19:43:48] verdict   seq=1 -> occupee (occ=1, edge said 1)
+[19:43:50] capteurs  t= 21.9C h= 54.0% l=2341 m=1 mr=1 e=1 seq=2
+[19:43:50] verdict   seq=2 -> occupee (occ=1, edge said 1)
+[19:43:53] capteurs  t= 22.0C h= 52.9% l=2286 m=1 mr=1 e=1 seq=3
+[19:43:53] verdict   seq=3 -> occupee (occ=1, edge said 1)
+[19:43:55] capteurs  t= 21.8C h= 52.7% l=2278 m=1 mr=1 e=1 seq=4
+[19:43:55] verdict   seq=4 -> occupee (occ=1, edge said 1)
+[19:44:00] capteurs  t= 23.0C h=  nan% l=  -1 m=None mr=None e=None seq=None
+[19:44:01] capteurs  t= 21.0C h= 50.0% l=1500 m=0 mr=0 e=None seq=900000 [probe]
+[19:44:01] verdict   seq=900000 -> occupee (occ=1)
+[19:44:02] capteurs  t= 21.0C h= 50.0% l=1500 m=0 mr=0 e=None seq=900001 [probe]
+[19:44:02] verdict   seq=900001 -> occupee (occ=1)
+[19:44:02] capteurs  t= 21.0C h= 50.0% l=1500 m=0 mr=0 e=None seq=900002 [probe]
+[19:44:02] verdict   seq=900002 -> occupee (occ=1)
+[19:44:02] capteurs  t= 21.0C h= 50.0% l=1500 m=0 mr=0 e=None seq=900003 [probe]
+[19:44:02] verdict   seq=900003 -> occupee (occ=1)
+[19:44:03] capteurs  t= 21.0C h= 50.0% l=1500 m=0 mr=0 e=None seq=900004 [probe]
+[19:44:03] verdict   seq=900004 -> occupee (occ=1)
+[19:44:03] capteurs  t= 21.0C h= 50.0% l=1500 m=0 mr=0 e=None seq=900005 [probe]
+[19:44:03] verdict   seq=900005 -> occupee (occ=1)
+[19:44:03] capteurs  t= 21.0C h= 50.0% l=1500 m=0 mr=0 e=None seq=900006 [probe]
+[19:44:03] verdict   seq=900006 -> occupee (occ=1)
+[19:44:04] capteurs  t= 21.0C h= 50.0% l=1500 m=0 mr=0 e=None seq=900007 [probe]
+[19:44:04] verdict   seq=900007 -> occupee (occ=1)
+[19:44:04] capteurs  t= 21.0C h= 50.0% l=1500 m=0 mr=0 e=None seq=900008 [probe]
+[19:44:04] verdict   seq=900008 -> occupee (occ=1)
+[19:44:04] capteurs  t= 21.0C h= 50.0% l=1500 m=0 mr=0 e=None seq=900009 [probe]
+[19:44:04] verdict   seq=900009 -> occupee (occ=1)
+[19:44:04] capteurs  t= 21.0C h= 50.0% l=1500 m=0 mr=0 e=None seq=900010 [probe]
+[19:44:04] verdict   seq=900010 -> occupee (occ=1)
+[19:44:05] capteurs  t= 21.0C h= 50.0% l=1500 m=0 mr=0 e=None seq=900011 [probe]
+[19:44:05] verdict   seq=900011 -> occupee (occ=1)
+[19:44:05] capteurs  t= 21.0C h= 50.0% l=1500 m=0 mr=0 e=None seq=900012 [probe]
+[19:44:05] verdict   seq=900012 -> occupee (occ=1)
+[19:44:05] capteurs  t= 21.0C h= 50.0% l=1500 m=0 mr=0 e=None seq=900013 [probe]
+[19:44:05] verdict   seq=900013 -> occupee (occ=1)
+[19:44:06] capteurs  t= 21.0C h= 50.0% l=1500 m=0 mr=0 e=None seq=900014 [probe]
+[19:44:06] verdict   seq=900014 -> occupee (occ=1)
+[19:44:06] capteurs  t= 21.0C h= 50.0% l=1500 m=0 mr=0 e=None seq=900015 [probe]
+[19:44:06] verdict   seq=900015 -> occupee (occ=1)
+[19:44:06] capteurs  t= 21.0C h= 50.0% l=1500 m=0 mr=0 e=None seq=900016 [probe]
+[19:44:06] verdict   seq=900016 -> occupee (occ=1)
+[19:44:07] capteurs  t= 21.0C h= 50.0% l=1500 m=0 mr=0 e=None seq=900017 [probe]
+[19:44:07] verdict   seq=900017 -> occupee (occ=1)
+[19:44:07] capteurs  t= 21.0C h= 50.0% l=1500 m=0 mr=0 e=None seq=900018 [probe]
+[19:44:07] verdict   seq=900018 -> occupee (occ=1)
+[19:44:07] capteurs  t= 21.0C h= 50.0% l=1500 m=0 mr=0 e=None seq=900019 [probe]
+[19:44:07] verdict   seq=900019 -> occupee (occ=1)
+[19:44:07] capteurs  t= 21.0C h= 50.0% l=1500 m=0 mr=0 e=None seq=900020 [probe]
+[19:44:07] verdict   seq=900020 -> occupee (occ=1)
+[19:44:08] capteurs  t= 21.0C h= 50.0% l=1500 m=0 mr=0 e=None seq=900021 [probe]
+[19:44:08] verdict   seq=900021 -> occupee (occ=1)
+[19:44:08] capteurs  t= 21.0C h= 50.0% l=1500 m=0 mr=0 e=None seq=900022 [probe]
+[19:44:08] verdict   seq=900022 -> occupee (occ=1)
+[19:44:08] capteurs  t= 21.0C h= 50.0% l=1500 m=0 mr=0 e=None seq=900023 [probe]
+[19:44:08] verdict   seq=900023 -> occupee (occ=1)
+[19:44:09] capteurs  t= 21.0C h= 50.0% l=1500 m=0 mr=0 e=None seq=900024 [probe]
+[19:44:09] verdict   seq=900024 -> occupee (occ=1)
+[19:44:09] capteurs  t= 21.0C h= 50.0% l=1500 m=0 mr=0 e=None seq=900025 [probe]
+[19:44:09] verdict   seq=900025 -> occupee (occ=1)
+[19:44:09] capteurs  t= 21.0C h= 50.0% l=1500 m=0 mr=0 e=None seq=900026 [probe]
+[19:44:09] verdict   seq=900026 -> occupee (occ=1)
+[19:44:10] capteurs  t= 21.0C h= 50.0% l=1500 m=0 mr=0 e=None seq=900027 [probe]
+[19:44:10] verdict   seq=900027 -> occupee (occ=1)
+[19:44:10] capteurs  t= 21.0C h= 50.0% l=1500 m=0 mr=0 e=None seq=900028 [probe]
+[19:44:10] verdict   seq=900028 -> occupee (occ=1)
+[19:44:10] capteurs  t= 21.0C h= 50.0% l=1500 m=0 mr=0 e=None seq=900029 [probe]
+[19:44:10] verdict   seq=900029 -> occupee (occ=1)
+[19:44:14] capteurs  t= 21.0C h= 50.0% l=1500 m=0 mr=0 e=None seq=900000 [probe]
+[19:44:14] verdict   seq=900000 -> occupee (occ=1)
+[19:44:14] capteurs  t= 21.0C h= 50.0% l=1500 m=0 mr=0 e=None seq=900001 [probe]
+[19:44:14] verdict   seq=900001 -> occupee (occ=1)
+[19:44:14] capteurs  t= 21.0C h= 50.0% l=1500 m=0 mr=0 e=None seq=900002 [probe]
+[19:44:14] verdict   seq=900002 -> occupee (occ=1)
+[19:44:14] capteurs  t= 21.0C h= 50.0% l=1500 m=0 mr=0 e=None seq=900003 [probe]
+[19:44:14] verdict   seq=900003 -> occupee (occ=1)
+[19:44:15] capteurs  t= 21.0C h= 50.0% l=1500 m=0 mr=0 e=None seq=900004 [probe]
+[19:44:15] verdict   seq=900004 -> occupee (occ=1)
+[19:44:15] capteurs  t= 21.0C h= 50.0% l=1500 m=0 mr=0 e=None seq=900005 [probe]
+[19:44:15] verdict   seq=900005 -> occupee (occ=1)
+[19:44:15] capteurs  t= 21.0C h= 50.0% l=1500 m=0 mr=0 e=None seq=900006 [probe]
+[19:44:15] verdict   seq=900006 -> occupee (occ=1)
+[19:44:16] capteurs  t= 21.0C h= 50.0% l=1500 m=0 mr=0 e=None seq=900007 [probe]
+[19:44:16] verdict   seq=900007 -> occupee (occ=1)
+[19:44:16] capteurs  t= 21.0C h= 50.0% l=1500 m=0 mr=0 e=None seq=900008 [probe]
+[19:44:16] verdict   seq=900008 -> occupee (occ=1)
+[19:44:16] capteurs  t= 21.0C h= 50.0% l=1500 m=0 mr=0 e=None seq=900009 [probe]
+[19:44:16] verdict   seq=900009 -> occupee (occ=1)
+[19:44:17] capteurs  t= 21.0C h= 50.0% l=1500 m=0 mr=0 e=None seq=900010 [probe]
+[19:44:17] verdict   seq=900010 -> occupee (occ=1)
+[19:44:17] capteurs  t= 21.0C h= 50.0% l=1500 m=0 mr=0 e=None seq=900011 [probe]
+[19:44:17] verdict   seq=900011 -> occupee (occ=1)
+[19:44:17] capteurs  t= 21.0C h= 50.0% l=1500 m=0 mr=0 e=None seq=900012 [probe]
+[19:44:17] verdict   seq=900012 -> occupee (occ=1)
+[19:44:17] capteurs  t= 21.0C h= 50.0% l=1500 m=0 mr=0 e=None seq=900013 [probe]
+[19:44:17] verdict   seq=900013 -> occupee (occ=1)
+[19:44:18] capteurs  t= 21.0C h= 50.0% l=1500 m=0 mr=0 e=None seq=900014 [probe]
+[19:44:18] verdict   seq=900014 -> occupee (occ=1)
+[19:44:18] capteurs  t= 21.0C h= 50.0% l=1500 m=0 mr=0 e=None seq=900015 [probe]
+[19:44:18] verdict   seq=900015 -> occupee (occ=1)
+[19:44:18] capteurs  t= 21.0C h= 50.0% l=1500 m=0 mr=0 e=None seq=900016 [probe]
+[19:44:18] verdict   seq=900016 -> occupee (occ=1)
+[19:44:19] capteurs  t= 21.0C h= 50.0% l=1500 m=0 mr=0 e=None seq=900017 [probe]
+[19:44:19] verdict   seq=900017 -> occupee (occ=1)
+[19:44:19] capteurs  t= 21.0C h= 50.0% l=1500 m=0 mr=0 e=None seq=900018 [probe]
+[19:44:19] verdict   seq=900018 -> occupee (occ=1)
+[19:44:19] capteurs  t= 21.0C h= 50.0% l=1500 m=0 mr=0 e=None seq=900019 [probe]
+[19:44:19] verdict   seq=900019 -> occupee (occ=1)
+[19:44:20] capteurs  t= 21.0C h= 50.0% l=1500 m=0 mr=0 e=None seq=900020 [probe]
+[19:44:20] verdict   seq=900020 -> occupee (occ=1)
+[19:44:20] capteurs  t= 21.0C h= 50.0% l=1500 m=0 mr=0 e=None seq=900021 [probe]
+[19:44:20] verdict   seq=900021 -> occupee (occ=1)
+[19:44:20] capteurs  t= 21.0C h= 50.0% l=1500 m=0 mr=0 e=None seq=900022 [probe]
+[19:44:20] verdict   seq=900022 -> occupee (occ=1)
+[19:44:20] capteurs  t= 21.0C h= 50.0% l=1500 m=0 mr=0 e=None seq=900023 [probe]
+[19:44:20] verdict   seq=900023 -> occupee (occ=1)
+[19:44:21] capteurs  t= 21.0C h= 50.0% l=1500 m=0 mr=0 e=None seq=900024 [probe]
+[19:44:21] verdict   seq=900024 -> occupee (occ=1)
+[19:44:21] capteurs  t= 21.0C h= 50.0% l=1500 m=0 mr=0 e=None seq=900025 [probe]
+[19:44:21] verdict   seq=900025 -> occupee (occ=1)
+[19:44:21] capteurs  t= 21.0C h= 50.0% l=1500 m=0 mr=0 e=None seq=900026 [probe]
+[19:44:21] verdict   seq=900026 -> occupee (occ=1)
+[19:44:22] capteurs  t= 21.0C h= 50.0% l=1500 m=0 mr=0 e=None seq=900027 [probe]
+[19:44:22] verdict   seq=900027 -> occupee (occ=1)
+[19:44:22] capteurs  t= 21.0C h= 50.0% l=1500 m=0 mr=0 e=None seq=900028 [probe]
+[19:44:22] verdict   seq=900028 -> occupee (occ=1)
+[19:44:22] capteurs  t= 21.0C h= 50.0% l=1500 m=0 mr=0 e=None seq=900029 [probe]
+[19:44:22] verdict   seq=900029 -> occupee (occ=1)
+[19:44:23] capteurs  t= 21.0C h= 50.0% l=1500 m=0 mr=0 e=None seq=900030 [probe]
+[19:44:23] verdict   seq=900030 -> occupee (occ=1)
+[19:44:23] capteurs  t= 21.0C h= 50.0% l=1500 m=0 mr=0 e=None seq=900031 [probe]
+[19:44:23] verdict   seq=900031 -> occupee (occ=1)
+[19:44:23] capteurs  t= 21.0C h= 50.0% l=1500 m=0 mr=0 e=None seq=900032 [probe]
+[19:44:23] verdict   seq=900032 -> occupee (occ=1)
+[19:44:23] capteurs  t= 21.0C h= 50.0% l=1500 m=0 mr=0 e=None seq=900033 [probe]
+[19:44:23] verdict   seq=900033 -> occupee (occ=1)
+[19:44:24] capteurs  t= 21.0C h= 50.0% l=1500 m=0 mr=0 e=None seq=900034 [probe]
+[19:44:24] verdict   seq=900034 -> occupee (occ=1)
+[19:44:24] capteurs  t= 21.0C h= 50.0% l=1500 m=0 mr=0 e=None seq=900035 [probe]
+[19:44:24] verdict   seq=900035 -> occupee (occ=1)
+[19:44:24] capteurs  t= 21.0C h= 50.0% l=1500 m=0 mr=0 e=None seq=900036 [probe]
+[19:44:24] verdict   seq=900036 -> occupee (occ=1)
+[19:44:25] capteurs  t= 21.0C h= 50.0% l=1500 m=0 mr=0 e=None seq=900037 [probe]
+[19:44:25] verdict   seq=900037 -> occupee (occ=1)
+[19:44:25] capteurs  t= 21.0C h= 50.0% l=1500 m=0 mr=0 e=None seq=900038 [probe]
+[19:44:25] verdict   seq=900038 -> occupee (occ=1)
+[19:44:25] capteurs  t= 21.0C h= 50.0% l=1500 m=0 mr=0 e=None seq=900039 [probe]
+[19:44:25] verdict   seq=900039 -> occupee (occ=1)
+[19:44:26] capteurs  t= 21.0C h= 50.0% l=1500 m=0 mr=0 e=None seq=900040 [probe]
+[19:44:26] verdict   seq=900040 -> occupee (occ=1)
+[19:44:26] capteurs  t= 21.0C h= 50.0% l=1500 m=0 mr=0 e=None seq=900041 [probe]
+[19:44:26] verdict   seq=900041 -> occupee (occ=1)
+[19:44:26] capteurs  t= 21.0C h= 50.0% l=1500 m=0 mr=0 e=None seq=900042 [probe]
+[19:44:26] verdict   seq=900042 -> occupee (occ=1)
+[19:44:26] capteurs  t= 21.0C h= 50.0% l=1500 m=0 mr=0 e=None seq=900043 [probe]
+[19:44:26] verdict   seq=900043 -> occupee (occ=1)
+[19:44:27] capteurs  t= 21.0C h= 50.0% l=1500 m=0 mr=0 e=None seq=900044 [probe]
+[19:44:27] verdict   seq=900044 -> occupee (occ=1)
+[19:44:27] capteurs  t= 21.0C h= 50.0% l=1500 m=0 mr=0 e=None seq=900045 [probe]
+[19:44:27] verdict   seq=900045 -> occupee (occ=1)
+[19:44:27] capteurs  t= 21.0C h= 50.0% l=1500 m=0 mr=0 e=None seq=900046 [probe]
+[19:44:27] verdict   seq=900046 -> occupee (occ=1)
+[19:44:28] capteurs  t= 21.0C h= 50.0% l=1500 m=0 mr=0 e=None seq=900047 [probe]
+[19:44:28] verdict   seq=900047 -> occupee (occ=1)
+[19:44:28] capteurs  t= 21.0C h= 50.0% l=1500 m=0 mr=0 e=None seq=900048 [probe]
+[19:44:28] verdict   seq=900048 -> occupee (occ=1)
+[19:44:28] capteurs  t= 21.0C h= 50.0% l=1500 m=0 mr=0 e=None seq=900049 [probe]
+[19:44:28] verdict   seq=900049 -> occupee (occ=1)
+[19:44:29] capteurs  t= 21.0C h= 50.0% l=1500 m=0 mr=0 e=None seq=900050 [probe]
+[19:44:29] verdict   seq=900050 -> occupee (occ=1)
+[19:44:29] capteurs  t= 21.0C h= 50.0% l=1500 m=0 mr=0 e=None seq=900051 [probe]
+[19:44:29] verdict   seq=900051 -> occupee (occ=1)
+[19:44:29] capteurs  t= 21.0C h= 50.0% l=1500 m=0 mr=0 e=None seq=900052 [probe]
+[19:44:29] verdict   seq=900052 -> occupee (occ=1)
+[19:44:29] capteurs  t= 21.0C h= 50.0% l=1500 m=0 mr=0 e=None seq=900053 [probe]
+[19:44:29] verdict   seq=900053 -> occupee (occ=1)
+[19:44:30] capteurs  t= 21.0C h= 50.0% l=1500 m=0 mr=0 e=None seq=900054 [probe]
+[19:44:30] verdict   seq=900054 -> occupee (occ=1)
+[19:44:30] capteurs  t= 21.0C h= 50.0% l=1500 m=0 mr=0 e=None seq=900055 [probe]
+[19:44:30] verdict   seq=900055 -> occupee (occ=1)
+[19:44:30] capteurs  t= 21.0C h= 50.0% l=1500 m=0 mr=0 e=None seq=900056 [probe]
+[19:44:30] verdict   seq=900056 -> occupee (occ=1)
+[19:44:31] capteurs  t= 21.0C h= 50.0% l=1500 m=0 mr=0 e=None seq=900057 [probe]
+[19:44:31] verdict   seq=900057 -> occupee (occ=1)
+[19:44:31] capteurs  t= 21.0C h= 50.0% l=1500 m=0 mr=0 e=None seq=900058 [probe]
+[19:44:31] verdict   seq=900058 -> occupee (occ=1)
+[19:44:31] capteurs  t= 21.0C h= 50.0% l=1500 m=0 mr=0 e=None seq=900059 [probe]
+[19:44:31] verdict   seq=900059 -> occupee (occ=1)
+[19:44:32] capteurs  t= 21.0C h= 50.0% l=1500 m=0 mr=0 e=None seq=900060 [probe]
+[19:44:32] verdict   seq=900060 -> occupee (occ=1)
+[19:44:32] capteurs  t= 21.0C h= 50.0% l=1500 m=0 mr=0 e=None seq=900061 [probe]
+[19:44:32] verdict   seq=900061 -> occupee (occ=1)
+[19:44:32] capteurs  t= 21.0C h= 50.0% l=1500 m=0 mr=0 e=None seq=900062 [probe]
+[19:44:32] verdict   seq=900062 -> occupee (occ=1)
+[19:44:32] capteurs  t= 21.0C h= 50.0% l=1500 m=0 mr=0 e=None seq=900063 [probe]
+[19:44:32] verdict   seq=900063 -> occupee (occ=1)
+[19:44:33] capteurs  t= 21.0C h= 50.0% l=1500 m=0 mr=0 e=None seq=900064 [probe]
+[19:44:33] verdict   seq=900064 -> occupee (occ=1)
+[19:44:33] capteurs  t= 21.0C h= 50.0% l=1500 m=0 mr=0 e=None seq=900065 [probe]
+[19:44:33] verdict   seq=900065 -> occupee (occ=1)
+[19:44:33] capteurs  t= 21.0C h= 50.0% l=1500 m=0 mr=0 e=None seq=900066 [probe]
+[19:44:33] verdict   seq=900066 -> occupee (occ=1)
+[19:44:34] capteurs  t= 21.0C h= 50.0% l=1500 m=0 mr=0 e=None seq=900067 [probe]
+[19:44:34] verdict   seq=900067 -> occupee (occ=1)
+[19:44:34] capteurs  t= 21.0C h= 50.0% l=1500 m=0 mr=0 e=None seq=900068 [probe]
+[19:44:34] verdict   seq=900068 -> occupee (occ=1)
+[19:44:34] capteurs  t= 21.0C h= 50.0% l=1500 m=0 mr=0 e=None seq=900069 [probe]
+[19:44:34] verdict   seq=900069 -> occupee (occ=1)
+[19:44:35] capteurs  t= 21.0C h= 50.0% l=1500 m=0 mr=0 e=None seq=900070 [probe]
+[19:44:35] verdict   seq=900070 -> occupee (occ=1)
+[19:44:35] capteurs  t= 21.0C h= 50.0% l=1500 m=0 mr=0 e=None seq=900071 [probe]
+[19:44:35] verdict   seq=900071 -> occupee (occ=1)
+[19:44:35] capteurs  t= 21.0C h= 50.0% l=1500 m=0 mr=0 e=None seq=900072 [probe]
+[19:44:35] verdict   seq=900072 -> occupee (occ=1)
+[19:44:35] capteurs  t= 21.0C h= 50.0% l=1500 m=0 mr=0 e=None seq=900073 [probe]
+[19:44:35] verdict   seq=900073 -> occupee (occ=1)
+[19:44:36] capteurs  t= 21.0C h= 50.0% l=1500 m=0 mr=0 e=None seq=900074 [probe]
+[19:44:36] verdict   seq=900074 -> occupee (occ=1)
+[19:44:36] capteurs  t= 21.0C h= 50.0% l=1500 m=0 mr=0 e=None seq=900075 [probe]
+[19:44:36] verdict   seq=900075 -> occupee (occ=1)
+[19:44:36] capteurs  t= 21.0C h= 50.0% l=1500 m=0 mr=0 e=None seq=900076 [probe]
+[19:44:36] verdict   seq=900076 -> occupee (occ=1)
+[19:44:37] capteurs  t= 21.0C h= 50.0% l=1500 m=0 mr=0 e=None seq=900077 [probe]
+[19:44:37] verdict   seq=900077 -> occupee (occ=1)
+[19:44:37] capteurs  t= 21.0C h= 50.0% l=1500 m=0 mr=0 e=None seq=900078 [probe]
+[19:44:37] verdict   seq=900078 -> occupee (occ=1)
+[19:44:37] capteurs  t= 21.0C h= 50.0% l=1500 m=0 mr=0 e=None seq=900079 [probe]
+[19:44:37] verdict   seq=900079 -> occupee (occ=1)
+[19:44:38] capteurs  t= 21.0C h= 50.0% l=1500 m=0 mr=0 e=None seq=900080 [probe]
+[19:44:38] verdict   seq=900080 -> occupee (occ=1)
+[19:44:38] capteurs  t= 21.0C h= 50.0% l=1500 m=0 mr=0 e=None seq=900081 [probe]
+[19:44:38] verdict   seq=900081 -> occupee (occ=1)
+[19:44:38] capteurs  t= 21.0C h= 50.0% l=1500 m=0 mr=0 e=None seq=900082 [probe]
+[19:44:38] verdict   seq=900082 -> occupee (occ=1)
+[19:44:38] capteurs  t= 21.0C h= 50.0% l=1500 m=0 mr=0 e=None seq=900083 [probe]
+[19:44:38] verdict   seq=900083 -> occupee (occ=1)
+[19:44:39] capteurs  t= 21.0C h= 50.0% l=1500 m=0 mr=0 e=None seq=900084 [probe]
+[19:44:39] verdict   seq=900084 -> occupee (occ=1)
+[19:44:39] capteurs  t= 21.0C h= 50.0% l=1500 m=0 mr=0 e=None seq=900085 [probe]
+[19:44:39] verdict   seq=900085 -> occupee (occ=1)
+[19:44:39] capteurs  t= 21.0C h= 50.0% l=1500 m=0 mr=0 e=None seq=900086 [probe]
+[19:44:39] verdict   seq=900086 -> occupee (occ=1)
+[19:44:40] capteurs  t= 21.0C h= 50.0% l=1500 m=0 mr=0 e=None seq=900087 [probe]
+[19:44:40] verdict   seq=900087 -> occupee (occ=1)
+[19:44:40] capteurs  t= 21.0C h= 50.0% l=1500 m=0 mr=0 e=None seq=900088 [probe]
+[19:44:40] verdict   seq=900088 -> occupee (occ=1)
+[19:44:40] capteurs  t= 21.0C h= 50.0% l=1500 m=0 mr=0 e=None seq=900089 [probe]
+[19:44:40] verdict   seq=900089 -> occupee (occ=1)
+[19:44:41] capteurs  t= 21.0C h= 50.0% l=1500 m=0 mr=0 e=None seq=900090 [probe]
+[19:44:41] verdict   seq=900090 -> occupee (occ=1)
+[19:44:41] capteurs  t= 21.0C h= 50.0% l=1500 m=0 mr=0 e=None seq=900091 [probe]
+[19:44:41] verdict   seq=900091 -> occupee (occ=1)
+[19:44:41] capteurs  t= 21.0C h= 50.0% l=1500 m=0 mr=0 e=None seq=900092 [probe]
+[19:44:41] verdict   seq=900092 -> occupee (occ=1)
+[19:44:41] capteurs  t= 21.0C h= 50.0% l=1500 m=0 mr=0 e=None seq=900093 [probe]
+[19:44:41] verdict   seq=900093 -> occupee (occ=1)
+[19:44:42] capteurs  t= 21.0C h= 50.0% l=1500 m=0 mr=0 e=None seq=900094 [probe]
+[19:44:42] verdict   seq=900094 -> occupee (occ=1)
+[19:44:42] capteurs  t= 21.0C h= 50.0% l=1500 m=0 mr=0 e=None seq=900095 [probe]
+[19:44:42] verdict   seq=900095 -> occupee (occ=1)
+[19:44:42] capteurs  t= 21.0C h= 50.0% l=1500 m=0 mr=0 e=None seq=900096 [probe]
+[19:44:42] verdict   seq=900096 -> occupee (occ=1)
+[19:44:43] capteurs  t= 21.0C h= 50.0% l=1500 m=0 mr=0 e=None seq=900097 [probe]
+[19:44:43] verdict   seq=900097 -> occupee (occ=1)
+[19:44:43] capteurs  t= 21.0C h= 50.0% l=1500 m=0 mr=0 e=None seq=900098 [probe]
+[19:44:43] verdict   seq=900098 -> occupee (occ=1)
+[19:44:43] capteurs  t= 21.0C h= 50.0% l=1500 m=0 mr=0 e=None seq=900099 [probe]
+[19:44:43] verdict   seq=900099 -> occupee (occ=1)
+[19:44:47] status    {"node": "edge-sim", "wifi": "ok", "rssi": -48, "ip": "127.0.0.1", "buf": 1, "dropped": 0, "seq": 1, "up": 35, "sent": 0, "implausible": 0, "model": "default", "fault": "none"}
+[19:44:47] capteurs  t= 21.9C h= 54.0% l=2312 m=1 mr=1 e=1 seq=0
+[19:44:47] verdict   seq=0 -> occupee (occ=1, edge said 1)
+[19:44:50] capteurs  t= 22.0C h= 53.8% l=2266 m=1 mr=1 e=1 seq=1
+[19:44:50] verdict   seq=1 -> occupee (occ=1, edge said 1)
+[19:44:52] capteurs  t= 21.9C h= 54.0% l=2341 m=1 mr=1 e=1 seq=2
+[19:44:52] verdict   seq=2 -> occupee (occ=1, edge said 1)
+[19:44:55] capteurs  t= 22.0C h= 52.9% l=2286 m=1 mr=1 e=1 seq=3
+[19:44:55] verdict   seq=3 -> occupee (occ=1, edge said 1)
+[19:44:57] capteurs  t= 21.8C h= 52.7% l=2278 m=1 mr=1 e=1 seq=4
+[19:44:57] verdict   seq=4 -> occupee (occ=1, edge said 1)
+[19:45:32] status    {"node": "edge-sim", "wifi": "ok", "rssi": -48, "ip": "127.0.0.1", "buf": 1, "dropped": 0, "seq": 1, "up": 32, "sent": 0, "implausible": 0, "model": "default", "fault": "sensor"}
+[19:45:32] capteurs  t= 21.9C h= 54.0% l=2312 m=1 mr=1 e=1 seq=0
+[19:45:32] verdict   seq=0 -> occupee (occ=1, edge said 1)
+[19:45:35] capteurs  t= 22.0C h= 53.8% l=2266 m=1 mr=1 e=1 seq=1
+[19:45:35] verdict   seq=1 -> occupee (occ=1, edge said 1)
+[19:45:43] status    {"node": "edge-sim", "wifi": "ok", "rssi": -46, "ip": "127.0.0.1", "buf": 1, "dropped": 0, "seq": 1, "up": 32, "sent": 0, "implausible": 0, "model": "default", "fault": "loss"}
+[19:45:43] capteurs  t= 21.9C h= 54.0% l=2312 m=1 mr=1 e=1 seq=0
+[19:45:43] verdict   seq=0 -> occupee (occ=1, edge said 1)
+[19:45:48] capteurs  t= 21.9C h= 55.2% l=2343 m=1 mr=1 e=1 seq=2
+[19:45:48] verdict   seq=2 -> occupee (occ=1, edge said 1)
+[19:45:50] capteurs  t= 21.9C h= 53.4% l=2309 m=1 mr=1 e=1 seq=3
+[19:45:50] verdict   seq=3 -> occupee (occ=1, edge said 1)
+[19:45:56] connect   broker connection lost - reconnecting...
+[19:46:11] connect   connected, listening on m2i2a/equipe12/# ...
+[19:46:11] modele    edge model update published: {"l_hi": 358, "mr_w": 5, "m_w": 0, "l_w": 6, "bias": 4, "ver": "em-1c6e5342"}
+[19:46:11] status    {"node": "edge-sim", "wifi": "ok", "rssi": -46, "ip": "127.0.0.1", "buf": 1, "dropped": 0, "seq": 1, "up": 32, "sent": 0, "implausible": 0, "model": "default", "fault": "loss"}
+[19:46:11] modele    edge model update published: {"l_hi": 358, "mr_w": 5, "m_w": 0, "l_w": 6, "bias": 4, "ver": "em-1c6e5342"}
+[19:46:12] status    {"node": "edge-sim", "wifi": "ok", "rssi": -50, "ip": "127.0.0.1", "buf": 7, "dropped": 0, "seq": 7, "up": 15038, "sent": 0, "implausible": 0, "model": "default", "fault": "none"}
+[19:46:12] capteurs  t= 21.9C h= 54.0% l=2312 m=1 mr=1 e=1 seq=0
+[19:46:12] capteurs  t= 22.0C h= 53.0% l=2241 m=1 mr=1 e=1 seq=1
+[19:46:12] capteurs  t= 22.0C h= 54.4% l=2344 m=1 mr=1 e=1 seq=2
+[19:46:12] capteurs  t= 21.9C h= 53.8% l=2316 m=1 mr=1 e=1 seq=3
+[19:46:12] capteurs  t= 22.0C h= 55.3% l=2289 m=1 mr=1 e=1 seq=4
+[19:46:12] capteurs  t= 21.9C h= 54.2% l=2312 m=1 mr=1 e=1 seq=5
+[19:46:12] capteurs  t= 22.0C h= 52.5% l=2304 m=1 mr=1 e=1 seq=6
+[19:46:12] verdict   seq=0 -> occupee (occ=1, edge said 1)
+[19:46:12] verdict   seq=1 -> occupee (occ=1, edge said 1)
+[19:46:12] verdict   seq=2 -> occupee (occ=1, edge said 1)
+[19:46:12] verdict   seq=3 -> occupee (occ=1, edge said 1)
+[19:46:12] verdict   seq=4 -> occupee (occ=1, edge said 1)
+[19:46:12] verdict   seq=5 -> occupee (occ=1, edge said 1)
+[19:46:12] verdict   seq=6 -> occupee (occ=1, edge said 1)
+[19:46:15] capteurs  t= 22.0C h= 53.7% l=2332 m=1 mr=1 e=1 seq=7
+[19:46:15] verdict   seq=7 -> occupee (occ=1, edge said 1)

@@ -1,0 +1,2 @@
+[cloud] predictor loaded: DecisionTreeClassifier v=2a362c251469
+[cloud] API on http://0.0.0.0:18001/api/status  db=/tmp/ecobuilding-validate.eZPE14/cloud.db  model=/mnt/c/Users/moham/Desktop/djerbi/ecobuilding-pc/cloud/models/model_fog.joblib

@@ -1,0 +1,21 @@
+[edge-sim] publishing every 2.5s (scenario=busy, fault=none). Ctrl+C to stop.
+[edge-sim] (buffered) {"t":22.9,"h":52.0,"l":2380,"m":1,"mr":1,"e":1,"seq":0,"up":3}
+[edge-sim] (buffered) {"t":23.1,"h":51.0,"l":2308,"m":1,"mr":1,"e":1,"seq":1,"up":2503}
+[edge-sim] (buffered) {"t":23.1,"h":52.5,"l":2412,"m":1,"mr":1,"e":1,"seq":2,"up":5004}
+[edge-sim] (buffered) {"t":23.0,"h":51.9,"l":2384,"m":1,"mr":1,"e":1,"seq":3,"up":7505}
+[edge-sim] (buffered) {"t":23.0,"h":53.4,"l":2357,"m":1,"mr":1,"e":1,"seq":4,"up":10006}
+[edge-sim] (buffered) {"t":22.9,"h":52.3,"l":2380,"m":1,"mr":1,"e":1,"seq":5,"up":12506}
+[edge-sim] (buffered) {"t":23.0,"h":50.6,"l":2372,"m":1,"mr":1,"e":1,"seq":6,"up":15007}
+[edge-sim] connected to 127.0.0.1
+[edge-sim] model update applied: {"l_hi":358,"mr_w":5,"m_w":0,"l_w":6,"bias":4,"ver":"em-1c6e5342"}
+[edge-sim] fog says: {"seq":0,"pred":"occupee","occ":1,"e":1,"t":22.9,"h":52.0,"l":2380,"m":1,"ts":1796403442,"mr":1,"lat_ms":1.941,"ver":"2a362c251469"}
+[edge-sim] fog says: {"seq":1,"pred":"occupee","occ":1,"e":1,"t":23.1,"h":51.0,"l":2308,"m":1,"ts":1796403442,"mr":1,"lat_ms":0.791,"ver":"2a362c251469"}
+[edge-sim] fog says: {"seq":2,"pred":"occupee","occ":1,"e":1,"t":23.1,"h":52.5,"l":2412,"m":1,"ts":1796403442,"mr":1,"lat_ms":0.684,"ver":"2a362c251469"}
+[edge-sim] fog says: {"seq":3,"pred":"occupee","occ":1,"e":1,"t":23.0,"h":51.9,"l":2384,"m":1,"ts":1796403442,"mr":1,"lat_ms":0.52,"ver":"2a362c251469"}
+[edge-sim] fog says: {"seq":4,"pred":"occupee","occ":1,"e":1,"t":23.0,"h":53.4,"l":2357,"m":1,"ts":1796403442,"mr":1,"lat_ms":0.905,"ver":"2a362c251469"}
+[edge-sim] fog says: {"seq":5,"pred":"occupee","occ":1,"e":1,"t":22.9,"h":52.3,"l":2380,"m":1,"ts":1796403442,"mr":1,"lat_ms":0.594,"ver":"2a362c251469"}
+[edge-sim] fog says: {"seq":6,"pred":"occupee","occ":1,"e":1,"t":23.0,"h":50.6,"l":2372,"m":1,"ts":1796403442,"mr":1,"lat_ms":0.602,"ver":"2a362c251469"}
+[edge-sim] {"t":23.0,"h":51.8,"l":2399,"m":1,"mr":1,"e":1,"seq":7,"up":17508}
+[edge-sim] broker connection lost - reconnecting, samples are buffered
+
+[edge-sim] stopped: 8 published, 0 implausible dropped, 0 lost (buffer full)

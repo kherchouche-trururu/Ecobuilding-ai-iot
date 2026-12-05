@@ -1,0 +1,2 @@
+edge buffered 5 samples during the cut; fog readings 15 -> 23
+fog MQTT reconnects logged during the cut: 1
